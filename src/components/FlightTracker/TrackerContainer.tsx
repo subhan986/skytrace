@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -77,7 +78,9 @@ export default function TrackerContainer() {
   }, [fetchFlights]);
 
   const visibleFlights = useMemo(() => {
-    // Always include selected flight even if it's beyond the limit
+    // 5000 is our "Unlimited" threshold for the slider UI
+    if (densityLimit >= 5000) return flights;
+
     const filtered = flights.slice(0, densityLimit);
     if (selectedFlight && !filtered.find(f => f.icao24 === selectedFlight.icao24)) {
       filtered.push(selectedFlight);

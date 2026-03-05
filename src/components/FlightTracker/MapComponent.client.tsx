@@ -36,9 +36,10 @@ const MapController = ({ center, zoom, followFlight, selectedFlight }: { center:
 };
 
 const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
-  // Using a bright yellow for default and a bright cyan for selected
-  const color = isSelected ? '#4BCFFA' : '#FACC15'; 
-  const scale = isSelected ? 1.4 : 1.0;
+  // All aircraft are yellow (#FACC15). Selected is larger and brighter.
+  const color = '#FACC15'; 
+  const scale = isSelected ? 1.5 : 1.0;
+  const shadow = isSelected ? '0px 0px 8px rgba(250, 204, 21, 0.8)' : '0px 2px 2px rgba(0,0,0,0.5)';
   
   const iconHtml = renderToString(
     <div 
@@ -46,10 +47,10 @@ const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
       style={{ 
         transform: `rotate(${heading || 0}deg) scale(${scale})`,
         color: color,
-        filter: 'drop-shadow(0px 2px 2px rgba(0,0,0,0.5))'
+        filter: `drop-shadow(${shadow})`
       }}
     >
-      <Plane size={24} fill={color} fillOpacity={0.9} />
+      <Plane size={24} fill={color} fillOpacity={isSelected ? 1 : 0.8} strokeWidth={isSelected ? 2.5 : 2} />
     </div>
   );
 
@@ -82,7 +83,7 @@ export default function MapComponent({
       >
         <TileLayer
           attribution='&copy; OpenStreetMap contributors'
-          url={LAYER_URLS[activeLayer]}
+          url={LAYER_URLS.standard}
         />
         
         <MapController center={center} zoom={zoom} followFlight={false} selectedFlight={selectedFlight} />
@@ -101,7 +102,7 @@ export default function MapComponent({
         {selectedFlight && historyTrail.length > 0 && (
           <Polyline 
             positions={historyTrail} 
-            color="#4BCFFA" 
+            color="#FACC15" 
             weight={3} 
             opacity={0.8}
             dashArray="10, 10"

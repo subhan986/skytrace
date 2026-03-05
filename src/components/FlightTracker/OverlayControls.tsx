@@ -7,12 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Search, Map as MapIcon, Layers, Satellite, Crosshair, Radar, Activity } from 'lucide-react';
 import { MapLayer, Airport } from '@/types/flight';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -86,23 +80,6 @@ export default function OverlayControls({
       </div>
 
       <div className="fixed top-6 right-6 z-50 flex flex-col gap-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="icon" className="h-12 w-12 rounded-xl shadow-xl bg-background/95 backdrop-blur-sm text-primary hover:bg-muted border border-primary/10">
-              {activeLayer === 'standard' && <MapIcon size={24} />}
-              {activeLayer === 'satellite' && <Satellite size={24} />}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 p-1 rounded-xl shadow-2xl border-primary/10">
-            <DropdownMenuItem onClick={() => onLayerChange('standard')} className="flex items-center gap-3 p-3 cursor-pointer">
-              <MapIcon size={18} /> <span>Standard</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onLayerChange('satellite')} className="flex items-center gap-3 p-3 cursor-pointer">
-              <Satellite size={18} /> <span>Satellite</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
         <Popover>
           <PopoverTrigger asChild>
             <Button size="icon" className="h-12 w-12 rounded-xl shadow-xl bg-background/95 backdrop-blur-sm text-primary hover:bg-muted border border-primary/10">
@@ -114,20 +91,22 @@ export default function OverlayControls({
               <div className="space-y-2">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Flight Density</Label>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-code text-primary">{densityLimit} Aircraft</span>
-                  <span className="text-[10px] font-code text-muted-foreground">MAX: 3000</span>
+                  <span className="text-[10px] font-code text-primary">
+                    {densityLimit >= 5000 ? 'UNLIMITED' : `${densityLimit} Aircraft`}
+                  </span>
+                  <span className="text-[10px] font-code text-muted-foreground">MAX: ALL LIVE</span>
                 </div>
                 <Slider 
                   value={[densityLimit]} 
                   onValueChange={(vals) => onDensityChange(vals[0])}
                   min={100} 
-                  max={3000} 
+                  max={5000} 
                   step={100}
                   className="py-4"
                 />
               </div>
               <p className="text-[10px] text-muted-foreground leading-tight italic">
-                Higher density may impact radar smoothness on some devices.
+                {densityLimit >= 5000 ? 'Rendering all detected contacts. Performance may vary.' : 'Adjust density to optimize radar performance.'}
               </p>
             </div>
           </PopoverContent>
