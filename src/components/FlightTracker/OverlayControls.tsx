@@ -1,9 +1,10 @@
+
 "use client";
 
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Map as MapIcon, Layers, Satellite, Mountain, Crosshair, Radar, Activity } from 'lucide-react';
+import { Search, Map as MapIcon, Layers, Satellite, Crosshair, Radar, Activity } from 'lucide-react';
 import { MapLayer, Airport } from '@/types/flight';
 import {
   DropdownMenu,
@@ -90,7 +91,6 @@ export default function OverlayControls({
             <Button size="icon" className="h-12 w-12 rounded-xl shadow-xl bg-background/95 backdrop-blur-sm text-primary hover:bg-muted border border-primary/10">
               {activeLayer === 'standard' && <MapIcon size={24} />}
               {activeLayer === 'satellite' && <Satellite size={24} />}
-              {activeLayer === 'terrain' && <Mountain size={24} />}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48 p-1 rounded-xl shadow-2xl border-primary/10">
@@ -99,9 +99,6 @@ export default function OverlayControls({
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onLayerChange('satellite')} className="flex items-center gap-3 p-3 cursor-pointer">
               <Satellite size={18} /> <span>Satellite</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onLayerChange('terrain')} className="flex items-center gap-3 p-3 cursor-pointer">
-              <Mountain size={18} /> <span>Terrain</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

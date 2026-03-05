@@ -35,4 +35,4 @@ export interface MapView {
   zoom: number;
 }
 
-export type MapLayer = 'standard' | 'satellite' | 'terrain';
+export type MapLayer = 'standard' | 'satellite';
