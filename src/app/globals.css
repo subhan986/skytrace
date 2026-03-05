@@ -5,25 +5,25 @@
 
 @layer base {
   :root {
-    --background: 240 15% 95%;
-    --foreground: 240 60% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 60% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 60% 10%;
-    --primary: 240 60% 40%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 210 80% 60%;
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 48 96% 53%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 15% 90%;
-    --muted-foreground: 240 10% 45%;
-    --accent: 210 80% 60%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84.2% 60.2%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 48 96% 53%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 15% 85%;
-    --input: 240 15% 85%;
-    --ring: 240 60% 40%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 48 96% 53%;
     --radius: 0.75rem;
   }
 }
@@ -41,18 +41,23 @@
 .leaflet-container {
   width: 100%;
   height: 100%;
-  background: hsl(var(--background));
+  background: #000 !important;
+}
+
+/* Tactical Dark Map Filter */
+.dark-radar-map .leaflet-tile {
+  filter: invert(100%) hue-rotate(180deg) brightness(30%) contrast(100%) !important;
 }
 
 .leaflet-control-zoom {
   border: none !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
 }
 
 .leaflet-control-zoom a {
-  background-color: white !important;
+  background-color: #1a1a1a !important;
   color: hsl(var(--primary)) !important;
-  border: 1px solid hsl(var(--border)) !important;
+  border: 1px solid #333 !important;
 }
 
 .custom-aircraft-icon {
@@ -73,14 +78,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: hsl(var(--background));
+  background: #000;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
+  background: #222;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
+  background: #333;
 }

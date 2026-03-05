@@ -1,10 +1,10 @@
 
 "use client";
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { Flight, MapLayer } from '@/types/flight';
+import { Flight } from '@/types/flight';
 import { Plane } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 
@@ -14,14 +14,8 @@ interface MapComponentProps {
   onSelectFlight: (flight: Flight) => void;
   center: [number, number];
   zoom: number;
-  activeLayer: MapLayer;
   historyTrail: [number, number][];
 }
-
-const LAYER_URLS: Record<MapLayer, string> = {
-  standard: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-  satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-};
 
 const MapController = ({ center, zoom, followFlight, selectedFlight }: { center: [number, number], zoom: number, followFlight: boolean, selectedFlight: Flight | null }) => {
   const map = useMap();
@@ -36,10 +30,9 @@ const MapController = ({ center, zoom, followFlight, selectedFlight }: { center:
 };
 
 const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
-  // All aircraft are yellow (#FACC15). Selected is larger and brighter.
   const color = '#FACC15'; 
   const scale = isSelected ? 1.5 : 1.0;
-  const shadow = isSelected ? '0px 0px 8px rgba(250, 204, 21, 0.8)' : '0px 2px 2px rgba(0,0,0,0.5)';
+  const shadow = isSelected ? '0px 0px 12px rgba(250, 204, 21, 0.9)' : '0px 2px 4px rgba(0,0,0,0.8)';
   
   const iconHtml = renderToString(
     <div 
@@ -68,22 +61,21 @@ export default function MapComponent({
   onSelectFlight, 
   center, 
   zoom, 
-  activeLayer,
   historyTrail 
 }: MapComponentProps) {
   return (
-    <div className="relative w-full h-full bg-background">
+    <div className="relative w-full h-full bg-black">
       <MapContainer
         center={center}
         zoom={zoom}
         scrollWheelZoom={true}
         preferCanvas={true}
-        className="w-full h-full z-0"
+        className="w-full h-full z-0 dark-radar-map"
         zoomControl={false}
       >
         <TileLayer
           attribution='&copy; OpenStreetMap contributors'
-          url={LAYER_URLS.standard}
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         
         <MapController center={center} zoom={zoom} followFlight={false} selectedFlight={selectedFlight} />
@@ -99,13 +91,13 @@ export default function MapComponent({
           />
         ))}
 
-        {selectedFlight && historyTrail.length > 0 && (
+        {selectedFlight && historyTrail.length > 1 && (
           <Polyline 
             positions={historyTrail} 
             color="#FACC15" 
-            weight={3} 
-            opacity={0.8}
-            dashArray="10, 10"
+            weight={2} 
+            opacity={0.6}
+            dashArray="5, 10"
           />
         )}
       </MapContainer>
