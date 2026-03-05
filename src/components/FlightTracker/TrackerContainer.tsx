@@ -3,14 +3,14 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
-import { Flight, MapLayer, Airport } from '@/types/flight';
+import { Flight, Airport } from '@/types/flight';
 import TelemetryHUD from './TelemetryHUD';
 import OverlayControls from './OverlayControls';
 import { Progress } from '@/components/ui/progress';
 
 const MapComponent = dynamic(() => import('./MapComponent.client'), {
   ssr: false,
-  loading: () => <div className="w-full h-full bg-muted flex items-center justify-center">Loading Radar Engine...</div>
+  loading: () => <div className="w-full h-full bg-black flex items-center justify-center text-primary font-code uppercase text-xs tracking-widest">Initializing Tactical Core...</div>
 });
 
 export default function TrackerContainer() {
@@ -20,7 +20,6 @@ export default function TrackerContainer() {
     center: [51.5074, -0.1278],
     zoom: 6
   });
-  const [activeLayer, setActiveLayer] = useState<MapLayer>('standard');
   const [historyTrail, setHistoryTrail] = useState<[number, number][]>([]);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isInitializing, setIsInitializing] = useState(true);
@@ -33,7 +32,6 @@ export default function TrackerContainer() {
       if (data.flights) {
         setFlights(data.flights);
         
-        // Update selected flight telemetry if it's in the new batch
         if (selectedFlight) {
           const updated = data.flights.find((f: Flight) => f.icao24 === selectedFlight.icao24);
           if (updated) {
@@ -42,34 +40,31 @@ export default function TrackerContainer() {
               const last = prev[prev.length - 1];
               if (last && last[0] === updated.latitude && last[1] === updated.longitude) return prev;
               const nextTrail = [...prev, [updated.latitude!, updated.longitude!] as [number, number]];
-              return nextTrail.slice(-100); // Keep last 100 points
+              return nextTrail.slice(-100);
             });
           }
         }
       }
     } catch (error) {
-      console.error('Failed to update flights:', error);
+      console.error('Radar sync error:', error);
     } finally {
       setIsInitializing(false);
     }
   }, [selectedFlight]);
 
-  // Initial load simulation for UX
   useEffect(() => {
     let progress = 0;
     const interval = setInterval(() => {
-      progress += Math.random() * 20;
+      progress += Math.random() * 25;
       if (progress >= 100) {
         progress = 100;
         clearInterval(interval);
       }
       setLoadingProgress(progress);
-    }, 200);
+    }, 150);
     
     fetchFlights();
-
-    // Polling every 15 seconds (Adaptive link management)
-    const poll = setInterval(fetchFlights, 15000);
+    const poll = setInterval(fetchFlights, 12000);
     
     return () => {
       clearInterval(interval);
@@ -78,9 +73,7 @@ export default function TrackerContainer() {
   }, [fetchFlights]);
 
   const visibleFlights = useMemo(() => {
-    // 5000 is our "Unlimited" threshold for the slider UI
     if (densityLimit >= 5000) return flights;
-
     const filtered = flights.slice(0, densityLimit);
     if (selectedFlight && !filtered.find(f => f.icao24 === selectedFlight.icao24)) {
       filtered.push(selectedFlight);
@@ -102,15 +95,15 @@ export default function TrackerContainer() {
 
   if (isInitializing && loadingProgress < 100) {
     return (
-      <div className="fixed inset-0 bg-background flex flex-col items-center justify-center p-6 z-[100]">
+      <div className="fixed inset-0 bg-black flex flex-col items-center justify-center p-6 z-[100]">
         <div className="w-full max-w-xs space-y-6">
           <div className="text-center">
-            <h1 className="text-4xl font-black text-primary tracking-tighter">SKYTRACE</h1>
-            <p className="text-sm font-bold text-accent tracking-[0.3em] uppercase mt-1">Establishing Radar Link</p>
+            <h1 className="text-3xl font-black text-primary tracking-tighter">SKYTRACE</h1>
+            <p className="text-[10px] font-bold text-muted-foreground tracking-[0.4em] uppercase mt-1">Establishing ADS-B Uplink</p>
           </div>
-          <Progress value={loadingProgress} className="h-2" />
-          <div className="flex justify-between font-code text-[10px] text-muted-foreground uppercase">
-            <span>ADS-B Transponder Search</span>
+          <Progress value={loadingProgress} className="h-1 bg-white/5" />
+          <div className="flex justify-between font-code text-[9px] text-muted-foreground uppercase tracking-widest">
+            <span>SIGINT Processor</span>
             <span>{Math.round(loadingProgress)}%</span>
           </div>
         </div>
@@ -119,11 +112,9 @@ export default function TrackerContainer() {
   }
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden">
+    <div className="relative w-screen h-screen overflow-hidden bg-black">
       <OverlayControls 
         onSearchAirport={handleSearchAirport} 
-        onLayerChange={setActiveLayer}
-        activeLayer={activeLayer}
         densityLimit={densityLimit}
         onDensityChange={setDensityLimit}
       />
@@ -134,7 +125,6 @@ export default function TrackerContainer() {
         onSelectFlight={handleSelectFlight}
         center={mapView.center}
         zoom={mapView.zoom}
-        activeLayer={activeLayer}
         historyTrail={historyTrail}
       />
 
@@ -148,25 +138,25 @@ export default function TrackerContainer() {
         />
       )}
 
-      {/* Stats Overlay Bottom Left */}
-      <div className="fixed bottom-6 left-6 z-40 bg-background/80 backdrop-blur-md p-3 rounded-lg border border-primary/10 shadow-lg pointer-events-none">
-        <div className="flex items-center gap-4 text-[10px] font-code text-muted-foreground">
-          <div className="flex flex-col">
+      {/* Tactical Stats Overlay */}
+      <div className="fixed bottom-6 left-6 z-40 bg-black/90 backdrop-blur-md p-3 rounded border border-white/5 shadow-2xl pointer-events-none">
+        <div className="flex items-center gap-5 text-[9px] font-code text-muted-foreground uppercase tracking-wider">
+          <div className="flex flex-col gap-0.5">
             <span className="font-bold text-primary">CONTACTS</span>
             <span>{visibleFlights.length.toLocaleString()} / {flights.length.toLocaleString()} ACTIVE</span>
           </div>
-          <div className="w-px h-6 bg-border" />
-          <div className="flex flex-col">
-            <span className="font-bold text-primary">STATUS</span>
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-              LIVE FEED
+          <div className="w-[1px] h-6 bg-white/10" />
+          <div className="flex flex-col gap-0.5">
+            <span className="font-bold text-primary">LINK</span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_5px_rgba(34,197,94,0.6)] animate-pulse" />
+              STABLE
             </span>
           </div>
-          <div className="w-px h-6 bg-border" />
-          <div className="flex flex-col">
-            <span className="font-bold text-primary">SOURCE</span>
-            <span>OPENSKY-ADS-B</span>
+          <div className="w-[1px] h-6 bg-white/10" />
+          <div className="flex flex-col gap-0.5">
+            <span className="font-bold text-primary">MAP</span>
+            <span>TACTICAL BLACK</span>
           </div>
         </div>
       </div>

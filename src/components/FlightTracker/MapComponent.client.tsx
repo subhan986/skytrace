@@ -31,8 +31,8 @@ const MapController = ({ center, zoom, followFlight, selectedFlight }: { center:
 
 const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
   const color = '#FACC15'; 
-  const scale = isSelected ? 1.5 : 1.0;
-  const shadow = isSelected ? '0px 0px 12px rgba(250, 204, 21, 0.9)' : '0px 2px 4px rgba(0,0,0,0.8)';
+  const scale = isSelected ? 1.4 : 1.0;
+  const shadow = isSelected ? '0px 0px 10px rgba(250, 204, 21, 0.8)' : '0px 2px 4px rgba(0,0,0,0.9)';
   
   const iconHtml = renderToString(
     <div 
@@ -43,7 +43,7 @@ const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
         filter: `drop-shadow(${shadow})`
       }}
     >
-      <Plane size={24} fill={color} fillOpacity={isSelected ? 1 : 0.8} strokeWidth={isSelected ? 2.5 : 2} />
+      <Plane size={22} fill={color} fillOpacity={isSelected ? 1 : 0.8} strokeWidth={isSelected ? 2 : 1.5} />
     </div>
   );
 
@@ -74,7 +74,7 @@ export default function MapComponent({
         zoomControl={false}
       >
         <TileLayer
-          attribution='&copy; OpenStreetMap contributors'
+          attribution='&copy; OpenStreetMap'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         
@@ -95,9 +95,9 @@ export default function MapComponent({
           <Polyline 
             positions={historyTrail} 
             color="#FACC15" 
-            weight={2} 
-            opacity={0.6}
-            dashArray="5, 10"
+            weight={1.5} 
+            opacity={0.5}
+            dashArray="4, 8"
           />
         )}
       </MapContainer>

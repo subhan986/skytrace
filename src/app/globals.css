@@ -5,26 +5,26 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
+    --card: 0 0% 2%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
+    --popover: 0 0% 2%;
     --popover-foreground: 0 0% 98%;
     --primary: 48 96% 53%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 8%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
+    --muted: 0 0% 8%;
+    --muted-foreground: 0 0% 60%;
     --accent: 48 96% 53%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 62.8% 30.6%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
+    --border: 0 0% 12%;
+    --input: 0 0% 12%;
     --ring: 48 96% 53%;
-    --radius: 0.75rem;
+    --radius: 0.5rem;
   }
 }
 
@@ -44,9 +44,10 @@
   background: #000 !important;
 }
 
-/* Tactical Dark Map Filter */
+/* Tactical Sleek Black Map Filter */
 .dark-radar-map .leaflet-tile {
-  filter: invert(100%) hue-rotate(180deg) brightness(30%) contrast(100%) !important;
+  filter: grayscale(100%) invert(100%) brightness(8%) contrast(180%) !important;
+  transition: filter 0.3s ease;
 }
 
 .leaflet-control-zoom {
@@ -55,9 +56,9 @@
 }
 
 .leaflet-control-zoom a {
-  background-color: #1a1a1a !important;
+  background-color: #050505 !important;
   color: hsl(var(--primary)) !important;
-  border: 1px solid #333 !important;
+  border: 1px solid #222 !important;
 }
 
 .custom-aircraft-icon {
@@ -69,12 +70,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease-out;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -82,10 +83,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #222;
-  border-radius: 4px;
+  background: #111;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333;
+  background: #222;
 }

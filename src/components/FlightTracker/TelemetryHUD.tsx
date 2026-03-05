@@ -35,77 +35,76 @@ export default function TelemetryHUD({ flight, onClose }: TelemetryHUDProps) {
   };
 
   return (
-    <Card className="fixed bottom-6 right-6 w-80 shadow-2xl border-primary/20 bg-background/95 backdrop-blur-sm z-50 animate-in slide-in-from-right-10">
+    <Card className="fixed bottom-6 right-6 w-80 shadow-2xl border-white/10 bg-black/90 backdrop-blur-xl z-50 animate-in slide-in-from-right-10 rounded-lg">
       <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="font-code text-primary bg-primary/5">
+        <div className="flex items-center gap-3">
+          <Badge variant="outline" className="font-code text-primary border-primary/20 bg-primary/5 rounded">
             {flight.icao24.toUpperCase()}
           </Badge>
-          <CardTitle className="text-xl font-bold tracking-tight">
+          <CardTitle className="text-lg font-bold tracking-tight text-white">
             {flight.callsign}
           </CardTitle>
         </div>
         <button 
           onClick={onClose}
-          className="p-1 hover:bg-muted rounded-full transition-colors"
+          className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-muted-foreground"
         >
-          <X size={18} />
+          <X size={16} />
         </button>
       </CardHeader>
       
       <CardContent className="p-4 pt-0 space-y-4">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Globe size={12} />
+        <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+          <Globe size={10} className="text-primary" />
           <span>Origin: {flight.originCountry}</span>
         </div>
 
-        <Separator />
+        <Separator className="bg-white/5" />
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
-              <Navigation size={10} /> Altitude
+            <label className="text-[9px] uppercase font-bold text-muted-foreground flex items-center gap-1.5">
+              <Navigation size={9} /> Altitude
             </label>
-            <div className="font-code text-lg font-semibold text-primary">
+            <div className="font-code text-base font-semibold text-primary">
               {formatAltitude(flight.baroAltitude)}
             </div>
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
-              <Wind size={10} /> Ground Speed
+            <label className="text-[9px] uppercase font-bold text-muted-foreground flex items-center gap-1.5">
+              <Wind size={9} /> Ground Speed
             </label>
-            <div className="font-code text-lg font-semibold text-primary">
+            <div className="font-code text-base font-semibold text-primary">
               {formatSpeed(flight.velocity)}
             </div>
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
-              {flight.verticalRate && flight.verticalRate > 0 ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
+            <label className="text-[9px] uppercase font-bold text-muted-foreground flex items-center gap-1.5">
+              {flight.verticalRate && flight.verticalRate > 0 ? <ArrowUpRight size={9} /> : <ArrowDownRight size={9} />}
               Vertical Rate
             </label>
-            <div className={`font-code text-lg font-semibold ${flight.verticalRate && flight.verticalRate !== 0 ? 'text-accent' : 'text-primary'}`}>
+            <div className={`font-code text-base font-semibold ${flight.verticalRate && flight.verticalRate !== 0 ? 'text-accent' : 'text-primary'}`}>
               {formatVerticalRate(flight.verticalRate)}
             </div>
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
-              <Info size={10} /> Squawk
+            <label className="text-[9px] uppercase font-bold text-muted-foreground flex items-center gap-1.5">
+              <Info size={9} /> Squawk
             </label>
-            <div className="font-code text-lg font-semibold text-primary">
+            <div className="font-code text-base font-semibold text-primary">
               {flight.squawk || '7000'}
             </div>
           </div>
         </div>
 
-        <Separator />
+        <Separator className="bg-white/5" />
 
-        <div className="flex justify-between items-center text-[10px] font-code text-muted-foreground">
-          <div className="flex flex-col">
-            <span>LAT: {flight.latitude?.toFixed(4)}</span>
-            <span>LNG: {flight.longitude?.toFixed(4)}</span>
+        <div className="flex justify-between items-center text-[9px] font-code text-muted-foreground">
+          <div className="flex flex-col gap-0.5">
+            <span>POS: {flight.latitude?.toFixed(4)}, {flight.longitude?.toFixed(4)}</span>
           </div>
           <div className="text-right">
-            <span>HEADING: {Math.round(flight.trueTrack || 0)}°</span>
+            <span>HDG: {Math.round(flight.trueTrack || 0)}°</span>
           </div>
         </div>
       </CardContent>
