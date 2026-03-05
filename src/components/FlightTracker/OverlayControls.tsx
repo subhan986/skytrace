@@ -1,10 +1,9 @@
-
 "use client";
 
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Map as MapIcon, Layers, Satellite, Mountain, Crosshair, Radar } from 'lucide-react';
+import { Search, Map as MapIcon, Layers, Satellite, Mountain, Crosshair, Radar, Activity } from 'lucide-react';
 import { MapLayer, Airport } from '@/types/flight';
 import {
   DropdownMenu,
@@ -12,6 +11,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Slider } from '@/components/ui/slider';
+import { Label } from '@/components/ui/label';
 
 const MAJOR_AIRPORTS: Airport[] = [
   { name: 'John F. Kennedy', iata: 'JFK', icao: 'KJFK', city: 'New York', country: 'USA', lat: 40.6413, lng: -73.7781, altitude: 13 },
@@ -25,9 +31,17 @@ interface OverlayControlsProps {
   onSearchAirport: (airport: Airport) => void;
   onLayerChange: (layer: MapLayer) => void;
   activeLayer: MapLayer;
+  densityLimit: number;
+  onDensityChange: (value: number) => void;
 }
 
-export default function OverlayControls({ onSearchAirport, onLayerChange, activeLayer }: OverlayControlsProps) {
+export default function OverlayControls({ 
+  onSearchAirport, 
+  onLayerChange, 
+  activeLayer,
+  densityLimit,
+  onDensityChange
+}: OverlayControlsProps) {
   const [searchValue, setSearchValue] = useState('');
 
   const handleSearch = (e: React.FormEvent) => {
@@ -91,6 +105,36 @@ export default function OverlayControls({ onSearchAirport, onLayerChange, active
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button size="icon" className="h-12 w-12 rounded-xl shadow-xl bg-background/95 backdrop-blur-sm text-primary hover:bg-muted border border-primary/10">
+              <Activity size={24} />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="left" className="w-64 p-4 rounded-xl shadow-2xl border-primary/10">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Flight Density</Label>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-code text-primary">{densityLimit} Aircraft</span>
+                  <span className="text-[10px] font-code text-muted-foreground">MAX: 3000</span>
+                </div>
+                <Slider 
+                  value={[densityLimit]} 
+                  onValueChange={(vals) => onDensityChange(vals[0])}
+                  min={100} 
+                  max={3000} 
+                  step={100}
+                  className="py-4"
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground leading-tight italic">
+                Higher density may impact radar smoothness on some devices.
+              </p>
+            </div>
+          </PopoverContent>
+        </Popover>
 
         <Button size="icon" className="h-12 w-12 rounded-xl shadow-xl bg-background/95 backdrop-blur-sm text-primary hover:bg-muted border border-primary/10">
           <Layers size={24} />

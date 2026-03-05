@@ -1,7 +1,6 @@
-
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { Flight, MapLayer, Airport } from '@/types/flight';
 import TelemetryHUD from './TelemetryHUD';
@@ -24,6 +23,7 @@ export default function TrackerContainer() {
   const [historyTrail, setHistoryTrail] = useState<[number, number][]>([]);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isInitializing, setIsInitializing] = useState(true);
+  const [densityLimit, setDensityLimit] = useState(500);
 
   const fetchFlights = useCallback(async () => {
     try {
@@ -76,6 +76,15 @@ export default function TrackerContainer() {
     };
   }, [fetchFlights]);
 
+  const visibleFlights = useMemo(() => {
+    // Always include selected flight even if it's beyond the limit
+    const filtered = flights.slice(0, densityLimit);
+    if (selectedFlight && !filtered.find(f => f.icao24 === selectedFlight.icao24)) {
+      filtered.push(selectedFlight);
+    }
+    return filtered;
+  }, [flights, densityLimit, selectedFlight]);
+
   const handleSelectFlight = (flight: Flight) => {
     setSelectedFlight(flight);
     setHistoryTrail([[flight.latitude!, flight.longitude!]]);
@@ -112,10 +121,12 @@ export default function TrackerContainer() {
         onSearchAirport={handleSearchAirport} 
         onLayerChange={setActiveLayer}
         activeLayer={activeLayer}
+        densityLimit={densityLimit}
+        onDensityChange={setDensityLimit}
       />
       
       <MapComponent 
-        flights={flights}
+        flights={visibleFlights}
         selectedFlight={selectedFlight}
         onSelectFlight={handleSelectFlight}
         center={mapView.center}
@@ -139,7 +150,7 @@ export default function TrackerContainer() {
         <div className="flex items-center gap-4 text-[10px] font-code text-muted-foreground">
           <div className="flex flex-col">
             <span className="font-bold text-primary">CONTACTS</span>
-            <span>{flights.length.toLocaleString()} ACTIVE</span>
+            <span>{visibleFlights.length.toLocaleString()} / {flights.length.toLocaleString()} ACTIVE</span>
           </div>
           <div className="w-px h-6 bg-border" />
           <div className="flex flex-col">
