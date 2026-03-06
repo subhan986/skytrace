@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -17,10 +16,12 @@ interface FlightListProps {
 export default function FlightList({ flights, onSelect, selectedId }: FlightListProps) {
   const [filter, setFilter] = useState('');
 
-  const filtered = flights.filter(f => 
-    f.callsign.toLowerCase().includes(filter.toLowerCase()) || 
-    f.icao24.toLowerCase().includes(filter.toLowerCase())
-  );
+  const filtered = flights.filter(f => {
+    const callsign = (f.callsign || '').toLowerCase();
+    const icao = (f.icao24 || '').toLowerCase();
+    const search = filter.toLowerCase();
+    return callsign.includes(search) || icao.includes(search);
+  });
 
   return (
     <div className="fixed top-32 left-6 bottom-[360px] w-64 z-40 flex flex-col gap-3 group">

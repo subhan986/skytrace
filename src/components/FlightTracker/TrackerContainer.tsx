@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -74,7 +73,7 @@ export default function TrackerContainer() {
         setFlights(updatedFlights);
         
         updatedFlights.forEach(f => {
-          if (f.latitude === null || f.longitude === null) return;
+          if (f.latitude === null || f.longitude === null || !f.icao24) return;
           
           let trail = trailsRef.current.get(f.icao24);
           if (!trail) {
@@ -209,7 +208,10 @@ export default function TrackerContainer() {
   };
 
   const handleSearch = (query: string) => {
-    const flight = flights.find(f => f.callsign.toLowerCase() === query.toLowerCase() || f.icao24.toLowerCase() === query.toLowerCase());
+    const flight = flights.find(f => 
+      (f.callsign || '').toLowerCase() === query.toLowerCase() || 
+      (f.icao24 || '').toLowerCase() === query.toLowerCase()
+    );
     if (flight) {
       handleSelectFlight(flight);
     }
