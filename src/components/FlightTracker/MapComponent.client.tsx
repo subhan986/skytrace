@@ -70,12 +70,12 @@ export default function MapComponent({
         zoom={zoom}
         scrollWheelZoom={true}
         preferCanvas={true}
-        className="w-full h-full z-0 dark-radar-map"
+        className="w-full h-full z-0"
         zoomControl={false}
       >
         <TileLayer
-          attribution='&copy; OpenStreetMap'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
         
         <MapController center={center} zoom={zoom} followFlight={false} selectedFlight={selectedFlight} />
@@ -96,7 +96,7 @@ export default function MapComponent({
             positions={historyTrail} 
             color="#FACC15" 
             weight={1.5} 
-            opacity={0.5}
+            opacity={0.6}
             dashArray="4, 8"
           />
         )}
