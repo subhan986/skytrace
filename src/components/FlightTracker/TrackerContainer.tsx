@@ -8,8 +8,7 @@ import TelemetryHUD from './TelemetryHUD';
 import OverlayControls from './OverlayControls';
 import FlightList from './FlightList';
 import { Progress } from '@/components/ui/progress';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer, Line, LineChart } from 'recharts';
+import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 
 const MapComponent = dynamic(() => import('./MapComponent.client'), {
   ssr: false,
@@ -93,7 +92,7 @@ export default function TrackerContainer() {
               alt: f.baroAltitude || 0,
               ts: now
             });
-            if (trail.points.length > 200) trail.points.shift();
+            if (trail.points.length > 300) trail.points.shift();
           }
         });
 
@@ -161,7 +160,6 @@ export default function TrackerContainer() {
     return filtered;
   }, [filteredFlights, densityLimit, selectedFlight]);
 
-  // Analytics Data: Altitude Distribution
   const altitudeChartData = useMemo(() => {
     const bins = [0, 10000, 20000, 30000, 40000, 50000];
     const labels = ['0-10k', '10-20k', '20-30k', '30-40k', '40k+'];
@@ -251,6 +249,8 @@ export default function TrackerContainer() {
     );
   }
 
+  const emergencies = visibleFlights.filter(f => ['7700', '7600', '7500'].includes(f.squawk || ''));
+
   return (
     <div className={`relative w-screen h-screen overflow-hidden transition-all duration-1000 ${settings.globeMode ? 'bg-[#050607]' : 'bg-background'}`}>
       <OverlayControls 
@@ -299,9 +299,26 @@ export default function TrackerContainer() {
         />
       )}
 
-      {/* Stats & Analytics Overlay */}
-      <div className="fixed bottom-6 left-6 z-40 flex flex-col gap-4">
-        <div className="bg-card/90 backdrop-blur-md p-4 rounded-lg border border-white/5 shadow-2xl pointer-events-none w-72">
+      {/* Analytics & Alerts Stack (Bottom Left) */}
+      <div className="fixed bottom-6 left-6 z-40 flex flex-col gap-4 pointer-events-none">
+        {/* Squawk Emergency Alerts */}
+        {emergencies.length > 0 && (
+          <div className="bg-destructive/20 backdrop-blur-md p-3 rounded-lg border border-destructive/50 shadow-2xl w-72 animate-pulse pointer-events-auto">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-2 h-2 rounded-full bg-destructive" />
+              <span className="text-[10px] font-black text-destructive uppercase tracking-widest">Priority Squawk Alert</span>
+            </div>
+            {emergencies.map(f => (
+              <div key={f.icao24} className="flex justify-between items-center text-[10px] font-code py-1">
+                <span className="text-white font-bold">{f.callsign || f.icao24}</span>
+                <span className="text-destructive font-black">SQ {f.squawk}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Stats & Analytics Panel */}
+        <div className="bg-card/90 backdrop-blur-md p-4 rounded-lg border border-white/5 shadow-2xl w-72 pointer-events-auto">
           <div className="flex justify-between items-center mb-4">
             <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Aviation Telemetry</span>
             <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
@@ -346,22 +363,6 @@ export default function TrackerContainer() {
             </div>
           </div>
         </div>
-
-        {/* Squawk Emergency Alerts */}
-        {visibleFlights.some(f => f.squawk === '7700' || f.squawk === '7600' || f.squawk === '7500') && (
-          <div className="bg-destructive/20 backdrop-blur-md p-3 rounded-lg border border-destructive/50 shadow-2xl w-72 animate-pulse">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-2 h-2 rounded-full bg-destructive" />
-              <span className="text-[10px] font-black text-destructive uppercase tracking-widest">Priority Squawk Alert</span>
-            </div>
-            {visibleFlights.filter(f => ['7700', '7600', '7500'].includes(f.squawk || '')).map(f => (
-              <div key={f.icao24} className="flex justify-between items-center text-[10px] font-code py-1">
-                <span className="text-white font-bold">{f.callsign || f.icao24}</span>
-                <span className="text-destructive font-black">SQ {f.squawk}</span>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );

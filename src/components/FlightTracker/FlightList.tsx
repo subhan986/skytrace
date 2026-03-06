@@ -23,8 +23,8 @@ export default function FlightList({ flights, onSelect, selectedId }: FlightList
   );
 
   return (
-    <div className="fixed top-32 left-6 bottom-32 w-64 z-40 flex flex-col gap-3 group">
-      <div className="p-2 bg-card/90 backdrop-blur-md rounded-lg border border-white/5 shadow-2xl transition-all duration-300 group-hover:border-primary/20">
+    <div className="fixed top-32 left-6 bottom-[360px] w-64 z-40 flex flex-col gap-3 group">
+      <div className="flex-1 flex flex-col p-2 bg-card/90 backdrop-blur-md rounded-lg border border-white/5 shadow-2xl transition-all duration-300 group-hover:border-primary/20 overflow-hidden">
         <div className="relative mb-2">
           <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" size={12} />
           <Input 
@@ -35,7 +35,7 @@ export default function FlightList({ flights, onSelect, selectedId }: FlightList
           />
         </div>
         
-        <ScrollArea className="h-full max-h-[50vh]">
+        <ScrollArea className="flex-1">
           <div className="flex flex-col gap-1 pr-3">
             {filtered.map((flight) => (
               <button
@@ -67,7 +67,7 @@ export default function FlightList({ flights, onSelect, selectedId }: FlightList
           </div>
         </ScrollArea>
         
-        <div className="mt-2 pt-2 border-t border-white/5 flex justify-between items-center px-1">
+        <div className="mt-2 pt-2 border-t border-white/5 flex justify-between items-center px-1 shrink-0">
           <span className="text-[9px] font-bold text-muted-foreground uppercase">Active Signals</span>
           <Badge variant="outline" className="h-4 px-1 text-[8px] border-primary/20 text-primary">
             {filtered.length}

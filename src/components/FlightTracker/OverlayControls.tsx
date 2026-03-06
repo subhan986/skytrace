@@ -6,10 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
   Search, 
-  Map as MapIcon, 
   Layers, 
   Settings2, 
-  Crosshair, 
   Radar, 
   Activity, 
   Globe, 
@@ -95,7 +93,7 @@ export default function OverlayControls({
           <div className="p-2 bg-primary text-black rounded shadow-inner">
             <Radar size={22} strokeWidth={2.5} />
           </div>
-          <div className="pr-4">
+          <div className="pr-4 hidden sm:block">
             <h1 className="text-lg font-black text-primary tracking-tighter leading-none uppercase">SkyTrace</h1>
             <p className="text-[9px] font-bold text-muted-foreground tracking-[0.3em] uppercase">Tactical Radar V4</p>
           </div>
@@ -103,17 +101,17 @@ export default function OverlayControls({
       </div>
 
       <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50">
-        <form onSubmit={handleSearch} className="flex items-center w-80 gap-2 p-1.5 bg-card/90 backdrop-blur-md rounded-lg shadow-2xl border border-white/5">
+        <form onSubmit={handleSearch} className="flex items-center w-64 sm:w-80 gap-2 p-1.5 bg-card/90 backdrop-blur-md rounded-lg shadow-2xl border border-white/5">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={14} />
             <Input 
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              placeholder="ICAO / CALLSIGN SCAN..." 
+              placeholder="ICAO / CALLSIGN..." 
               className="pl-9 h-9 border-none bg-transparent focus-visible:ring-0 text-xs font-code uppercase"
             />
           </div>
-          <Button type="submit" size="sm" className="rounded h-8 bg-primary text-black hover:bg-primary/80 text-[10px] font-bold">
+          <Button type="submit" size="sm" className="rounded h-8 bg-primary text-black hover:bg-primary/80 text-[10px] font-bold shrink-0">
             SCAN
           </Button>
         </form>
@@ -127,7 +125,7 @@ export default function OverlayControls({
               <Activity size={20} />
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="left" className="w-64 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
+          <PopoverContent side="bottom" align="end" className="w-64 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Target Density</Label>
@@ -181,7 +179,7 @@ export default function OverlayControls({
               <Layers size={20} />
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="left" className="w-64 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
+          <PopoverContent side="bottom" align="end" className="w-64 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
             <div className="space-y-4">
               <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Tactical Overlays</Label>
               
@@ -237,7 +235,7 @@ export default function OverlayControls({
               <Settings2 size={20} />
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="left" className="w-72 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
+          <PopoverContent side="bottom" align="end" className="w-72 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Map Environment</Label>
