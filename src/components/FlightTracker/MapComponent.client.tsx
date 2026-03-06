@@ -35,7 +35,7 @@ const MapController = ({ center, zoom, followFlight, selectedFlight }: { center:
 const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
   const color = '#FACC15'; 
   const scale = isSelected ? 1.4 : 1.0;
-  const shadow = isSelected ? '0px 0px 10px rgba(250, 204, 21, 0.8)' : '0px 2px 4px rgba(0,0,0,0.6)';
+  const shadow = isSelected ? '0px 0px 12px rgba(250, 204, 21, 0.9)' : '0px 2px 5px rgba(0,0,0,0.8)';
   
   const iconHtml = renderToString(
     <div 
@@ -46,7 +46,7 @@ const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
         filter: `drop-shadow(${shadow})`
       }}
     >
-      <Plane size={22} fill={color} fillOpacity={isSelected ? 1 : 0.8} strokeWidth={isSelected ? 2 : 1.5} />
+      <Plane size={22} fill={color} fillOpacity={isSelected ? 1 : 0.85} strokeWidth={isSelected ? 2.5 : 1.5} />
     </div>
   );
 
@@ -59,13 +59,12 @@ const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
 };
 
 const getAltitudeColor = (altMeters: number) => {
-  // Convert meters to feet
   const feet = altMeters * 3.28084;
-  if (feet < 5000) return '#ef4444'; // Red (Low)
+  if (feet < 5000) return '#ef4444'; // Red
   if (feet < 15000) return '#f59e0b'; // Orange
   if (feet < 25000) return '#facc15'; // Yellow
   if (feet < 35000) return '#22c55e'; // Green
-  return '#3b82f6'; // Blue (High)
+  return '#3b82f6'; // Blue
 };
 
 const TrailRenderer = ({ 
@@ -77,10 +76,10 @@ const TrailRenderer = ({
   mode: TrailColorMode; 
   isSelected: boolean 
 }) => {
-  if (trail.points.length < 2) return null;
+  // Need at least 2 points to draw a path
+  if (!trail.points || trail.points.length < 2) return null;
 
   if (mode === 'altitude') {
-    // Render as multiple segments for altitude gradient
     return (
       <>
         {trail.points.slice(0, -1).map((p, i) => {
@@ -90,33 +89,32 @@ const TrailRenderer = ({
               key={`${trail.icao24}-seg-${i}`}
               positions={[[p.lat, p.lng], [next.lat, next.lng]]}
               color={getAltitudeColor(p.alt)}
-              weight={isSelected ? 3 : 1.5}
-              opacity={isSelected ? 0.9 : 0.6}
-            >
-              <Tooltip sticky>
-                <div className="bg-black/80 text-[10px] font-code p-1 text-white border border-white/10 rounded">
-                  ALT: {Math.round(p.alt * 3.28084).toLocaleString()} FT<br/>
-                  TS: {new Date(p.ts).toLocaleTimeString()}
-                </div>
-              </Tooltip>
-            </Polyline>
+              weight={isSelected ? 4 : 2}
+              opacity={isSelected ? 0.95 : 0.7}
+              lineCap="round"
+              lineJoin="round"
+            />
           );
         })}
       </>
     );
   }
 
-  // Simplified solid trail for performance
-  const color = mode === 'fade' ? '#3b82f6' : (isSelected ? '#FACC15' : '#3b82f6');
-  const dashArray = isSelected ? "None" : "3, 6";
+  // Optimized single path rendering
+  const color = isSelected ? '#FACC15' : (mode === 'fade' ? '#6366f1' : '#3b82f6');
+  const opacity = isSelected ? 0.9 : 0.5;
+  const weight = isSelected ? 3.5 : 1.8;
+  const dashArray = isSelected ? undefined : (mode === 'fade' ? "1, 4" : "4, 6");
 
   return (
     <Polyline
       positions={trail.points.map(p => [p.lat, p.lng] as [number, number])}
       color={color}
-      weight={isSelected ? 2.5 : 1.2}
-      opacity={isSelected ? 0.8 : 0.4}
+      weight={weight}
+      opacity={opacity}
       dashArray={dashArray}
+      lineCap="round"
+      lineJoin="round"
     />
   );
 };
@@ -136,14 +134,13 @@ export default function MapComponent({
   const visibleTrails = useMemo(() => {
     const list: FlightTrail[] = [];
     if (showAllTrails) {
-      // Limit trail rendering to performance threshold if needed, but preferCanvas handles quite a lot
       flights.forEach(f => {
         const trail = trails.get(f.icao24);
-        if (trail) list.push(trail);
+        if (trail && trail.points.length >= 2) list.push(trail);
       });
     } else if (selectedFlight) {
       const trail = trails.get(selectedFlight.icao24);
-      if (trail) list.push(trail);
+      if (trail && trail.points.length >= 2) list.push(trail);
     }
     return list;
   }, [flights, selectedFlight, showAllTrails, trails, updateKey]);
@@ -168,7 +165,7 @@ export default function MapComponent({
         {/* Render Trails */}
         {visibleTrails.map((trail) => (
           <TrailRenderer 
-            key={`${trail.icao24}-trail-${updateKey}`} 
+            key={`${trail.icao24}-trail`} 
             trail={trail} 
             mode={trailColorMode} 
             isSelected={selectedFlight?.icao24 === trail.icao24}

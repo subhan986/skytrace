@@ -39,14 +39,14 @@ export default function TrackerContainer() {
   
   // State for all flight trails
   const trailsRef = useRef<Map<string, FlightTrail>>(new Map());
-  const [trailsUpdateKey, setTrailsUpdateKey] = useState(0); // Trigger re-render for trails
+  const [trailsUpdateKey, setTrailsUpdateKey] = useState(0); 
   
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isInitializing, setIsInitializing] = useState(true);
   const [densityLimit, setDensityLimit] = useState(500);
   
-  // UI Settings for trails
-  const [showAllTrails, setShowAllTrails] = useState(false);
+  // UI Settings - Default trails to TRUE
+  const [showAllTrails, setShowAllTrails] = useState(true);
   const [trailColorMode, setTrailColorMode] = useState<TrailColorMode>('default');
 
   const fetchFlights = useCallback(async () => {
@@ -79,16 +79,16 @@ export default function TrackerContainer() {
               ts: now
             });
             
-            // Keep points within limit (200-500)
+            // Limit points for performance (max 300)
             if (trail.points.length > 300) {
               trail.points.shift();
             }
           }
         });
 
-        // Cleanup stale trails (> 2 minutes)
+        // Cleanup stale trails (> 5 minutes for better persistence)
         for (const [icao, trail] of trailsRef.current.entries()) {
-          if (now - trail.lastSeen > 120000) {
+          if (now - trail.lastSeen > 300000) {
             trailsRef.current.delete(icao);
           }
         }
@@ -119,7 +119,7 @@ export default function TrackerContainer() {
     }, 150);
     
     fetchFlights();
-    // Throttled to every 12 seconds as per API availability and spec
+    // Poll every 12 seconds
     const poll = setInterval(fetchFlights, 12000);
     
     return () => {
