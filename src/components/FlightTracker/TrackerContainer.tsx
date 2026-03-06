@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -10,7 +9,7 @@ import { Progress } from '@/components/ui/progress';
 
 const MapComponent = dynamic(() => import('./MapComponent.client'), {
   ssr: false,
-  loading: () => <div className="w-full h-full bg-black flex items-center justify-center text-primary font-code uppercase text-xs tracking-widest">Initializing Tactical Core...</div>
+  loading: () => <div className="w-full h-full bg-background flex items-center justify-center text-primary font-code uppercase text-xs tracking-widest">Initializing Tactical Core...</div>
 });
 
 export default function TrackerContainer() {
@@ -95,7 +94,7 @@ export default function TrackerContainer() {
 
   if (isInitializing && loadingProgress < 100) {
     return (
-      <div className="fixed inset-0 bg-black flex flex-col items-center justify-center p-6 z-[100]">
+      <div className="fixed inset-0 bg-background flex flex-col items-center justify-center p-6 z-[100]">
         <div className="w-full max-w-xs space-y-6">
           <div className="text-center">
             <h1 className="text-3xl font-black text-primary tracking-tighter">SKYTRACE</h1>
@@ -112,7 +111,7 @@ export default function TrackerContainer() {
   }
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-black">
+    <div className="relative w-screen h-screen overflow-hidden bg-background">
       <OverlayControls 
         onSearchAirport={handleSearchAirport} 
         densityLimit={densityLimit}
@@ -139,7 +138,7 @@ export default function TrackerContainer() {
       )}
 
       {/* Tactical Stats Overlay */}
-      <div className="fixed bottom-6 left-6 z-40 bg-black/90 backdrop-blur-md p-3 rounded border border-white/5 shadow-2xl pointer-events-none">
+      <div className="fixed bottom-6 left-6 z-40 bg-card/90 backdrop-blur-md p-3 rounded border border-white/5 shadow-2xl pointer-events-none">
         <div className="flex items-center gap-5 text-[9px] font-code text-muted-foreground uppercase tracking-wider">
           <div className="flex flex-col gap-0.5">
             <span className="font-bold text-primary">CONTACTS</span>
@@ -156,7 +155,7 @@ export default function TrackerContainer() {
           <div className="w-[1px] h-6 bg-white/10" />
           <div className="flex flex-col gap-0.5">
             <span className="font-bold text-primary">MAP</span>
-            <span>TACTICAL BLACK</span>
+            <span>TACTICAL GREY</span>
           </div>
         </div>
       </div>

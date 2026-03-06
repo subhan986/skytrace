@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect } from 'react';
@@ -32,7 +31,7 @@ const MapController = ({ center, zoom, followFlight, selectedFlight }: { center:
 const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
   const color = '#FACC15'; 
   const scale = isSelected ? 1.4 : 1.0;
-  const shadow = isSelected ? '0px 0px 10px rgba(250, 204, 21, 0.8)' : '0px 2px 4px rgba(0,0,0,0.9)';
+  const shadow = isSelected ? '0px 0px 10px rgba(250, 204, 21, 0.8)' : '0px 2px 4px rgba(0,0,0,0.6)';
   
   const iconHtml = renderToString(
     <div 
@@ -64,7 +63,7 @@ export default function MapComponent({
   historyTrail 
 }: MapComponentProps) {
   return (
-    <div className="relative w-full h-full bg-black">
+    <div className="relative w-full h-full bg-background">
       <MapContainer
         center={center}
         zoom={zoom}
