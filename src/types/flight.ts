@@ -49,3 +49,15 @@ export interface MapView {
 }
 
 export type TrailColorMode = 'default' | 'altitude' | 'fade';
+export type MapLayer = 'dark' | 'light' | 'satellite' | 'terrain' | 'minimal';
+export type Units = 'aviation' | 'metric';
+
+export interface RadarSettings {
+  showGroundTraffic: boolean;
+  showLabels: boolean;
+  showAirports: boolean;
+  units: Units;
+  globeMode: boolean;
+  altitudeFilter: [number, number];
+  speedFilter: [number, number];
+}

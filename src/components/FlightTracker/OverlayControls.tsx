@@ -4,8 +4,22 @@
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Map as MapIcon, Layers, Satellite, Crosshair, Radar, Activity, Route, Palette } from 'lucide-react';
-import { MapLayer, Airport, TrailColorMode } from '@/types/flight';
+import { 
+  Search, 
+  Map as MapIcon, 
+  Layers, 
+  Settings2, 
+  Crosshair, 
+  Radar, 
+  Activity, 
+  Globe, 
+  Eye, 
+  EyeOff,
+  Wind,
+  Navigation,
+  Cloud
+} from 'lucide-react';
+import { Airport, TrailColorMode, MapLayer, RadarSettings, Units } from '@/types/flight';
 import {
   Popover,
   PopoverContent,
@@ -21,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Separator } from '@/components/ui/separator';
 
 const MAJOR_AIRPORTS: Airport[] = [
   { name: 'John F. Kennedy', iata: 'JFK', icao: 'KJFK', city: 'New York', country: 'USA', lat: 40.6413, lng: -73.7781, altitude: 13 },
@@ -38,6 +53,10 @@ interface OverlayControlsProps {
   onToggleTrails: (show: boolean) => void;
   trailColorMode: TrailColorMode;
   onTrailColorModeChange: (mode: TrailColorMode) => void;
+  mapLayer: MapLayer;
+  onMapLayerChange: (layer: MapLayer) => void;
+  settings: RadarSettings;
+  onSettingsChange: (settings: Partial<RadarSettings>) => void;
 }
 
 export default function OverlayControls({ 
@@ -47,7 +66,11 @@ export default function OverlayControls({
   showAllTrails,
   onToggleTrails,
   trailColorMode,
-  onTrailColorModeChange
+  onTrailColorModeChange,
+  mapLayer,
+  onMapLayerChange,
+  settings,
+  onSettingsChange
 }: OverlayControlsProps) {
   const [searchValue, setSearchValue] = useState('');
 
@@ -70,8 +93,8 @@ export default function OverlayControls({
             <Radar size={22} strokeWidth={2.5} />
           </div>
           <div className="pr-4">
-            <h1 className="text-lg font-black text-primary tracking-tighter leading-none">SKYTRACE</h1>
-            <p className="text-[9px] font-bold text-muted-foreground tracking-[0.3em] uppercase">Tactical System</p>
+            <h1 className="text-lg font-black text-primary tracking-tighter leading-none uppercase">SkyTrace</h1>
+            <p className="text-[9px] font-bold text-muted-foreground tracking-[0.3em] uppercase">V3 Tactical Core</p>
           </div>
         </div>
 
@@ -81,7 +104,7 @@ export default function OverlayControls({
             <Input 
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              placeholder="ICAO / IATA Search..." 
+              placeholder="ICAO / IATA Scan..." 
               className="pl-9 h-9 border-none bg-transparent focus-visible:ring-0 text-xs font-code uppercase"
             />
           </div>
@@ -92,6 +115,7 @@ export default function OverlayControls({
       </div>
 
       <div className="fixed top-6 right-6 z-50 flex flex-col gap-3">
+        {/* Performance & Density */}
         <Popover>
           <PopoverTrigger asChild>
             <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-primary hover:bg-white/5 border border-white/5">
@@ -101,10 +125,10 @@ export default function OverlayControls({
           <PopoverContent side="left" className="w-64 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Radar Sensitivity</Label>
+                <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Target Density</Label>
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-code text-primary">
-                    {densityLimit >= 5000 ? 'UNLIMITED' : `${densityLimit} CONTACTS`}
+                    {densityLimit >= 5000 ? 'UNLIMITED' : `${densityLimit} TARGETS`}
                   </span>
                   <span className="text-[10px] font-code text-muted-foreground">ADAPTIVE</span>
                 </div>
@@ -120,34 +144,133 @@ export default function OverlayControls({
               
               <div className="flex items-center justify-between py-2 border-t border-white/5">
                 <div className="flex flex-col gap-0.5">
-                  <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Flight Trails</Label>
-                  <span className="text-[8px] text-muted-foreground uppercase">Toggle ADS-B History</span>
+                  <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Target Trails</Label>
+                  <span className="text-[8px] text-muted-foreground uppercase">Show ADS-B History</span>
                 </div>
                 <Switch checked={showAllTrails} onCheckedChange={onToggleTrails} />
               </div>
 
               {showAllTrails && (
                 <div className="space-y-2 pt-2 border-t border-white/5">
-                  <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Visual Mode</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Trail Visualization</Label>
                   <Select value={trailColorMode} onValueChange={(v) => onTrailColorModeChange(v as TrailColorMode)}>
                     <SelectTrigger className="h-8 text-[10px] bg-background border-white/5 font-code">
-                      <SelectValue placeholder="Select Trail Mode" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-card border-white/10">
-                      <SelectItem value="default" className="text-[10px] font-code">SOLID BLUE</SelectItem>
-                      <SelectItem value="altitude" className="text-[10px] font-code">ALTITUDE GRADIENT</SelectItem>
-                      <SelectItem value="fade" className="text-[10px] font-code">TEMPORAL FADE</SelectItem>
+                      <SelectItem value="default" className="text-[10px] font-code">SOLID RADAR</SelectItem>
+                      <SelectItem value="altitude" className="text-[10px] font-code">ALTITUDE HEATMAP</SelectItem>
+                      <SelectItem value="fade" className="text-[10px] font-code">TEMPORAL DECAY</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               )}
-
-              <p className="text-[10px] text-muted-foreground/60 leading-tight">
-                Increasing contact density and active trails may impact system telemetry updates.
-              </p>
             </div>
           </PopoverContent>
         </Popover>
+
+        {/* Global Settings */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-white hover:bg-white/5 border border-white/5">
+              <Settings2 size={20} />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="left" className="w-72 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Map Environment</Label>
+                <Select value={mapLayer} onValueChange={(v) => onMapLayerChange(v as MapLayer)}>
+                  <SelectTrigger className="h-9 text-[10px] bg-background border-white/5 font-code">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-card border-white/10">
+                    <SelectItem value="dark" className="text-[10px] font-code">TACTICAL DARK</SelectItem>
+                    <SelectItem value="minimal" className="text-[10px] font-code">MINIMAL GREY</SelectItem>
+                    <SelectItem value="satellite" className="text-[10px] font-code">SATELLITE IMAGERY</SelectItem>
+                    <SelectItem value="terrain" className="text-[10px] font-code">TERRAIN TOPOGRAPHY</SelectItem>
+                    <SelectItem value="light" className="text-[10px] font-code">STANDARD LIGHT</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Separator className="bg-white/5" />
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-[9px] uppercase font-bold">Ground</Label>
+                    <Switch 
+                      checked={settings.showGroundTraffic} 
+                      onCheckedChange={(v) => onSettingsChange({ showGroundTraffic: v })}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-[9px] uppercase font-bold">Labels</Label>
+                    <Switch 
+                      checked={settings.showLabels} 
+                      onCheckedChange={(v) => onSettingsChange({ showLabels: v })}
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-[9px] uppercase font-bold">Airports</Label>
+                    <Switch 
+                      checked={settings.showAirports} 
+                      onCheckedChange={(v) => onSettingsChange({ showAirports: v })}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-[9px] uppercase font-bold text-primary">Globe Mode</Label>
+                    <Switch 
+                      checked={settings.globeMode} 
+                      onCheckedChange={(v) => onSettingsChange({ globeMode: v })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <Separator className="bg-white/5" />
+
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Units of Measure</Label>
+                <Select value={settings.units} onValueChange={(v) => onSettingsChange({ units: v as Units })}>
+                  <SelectTrigger className="h-8 text-[10px] bg-background border-white/5 font-code">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-card border-white/10">
+                    <SelectItem value="aviation" className="text-[10px] font-code">AVIATION (FT/KTS)</SelectItem>
+                    <SelectItem value="metric" className="text-[10px] font-code">METRIC (M/KMH)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-4 pt-2">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-[9px] font-bold uppercase">
+                    <span>Altitude Filter</span>
+                    <span className="text-primary">{settings.altitudeFilter[1] === 50000 ? 'FL500+' : `${Math.round(settings.altitudeFilter[1])} FT`}</span>
+                  </div>
+                  <Slider 
+                    value={settings.altitudeFilter} 
+                    onValueChange={(v) => onSettingsChange({ altitudeFilter: v as [number, number] })}
+                    max={50000}
+                    step={1000}
+                  />
+                </div>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        <Button 
+          onClick={() => onSettingsChange({ globeMode: !settings.globeMode })}
+          size="icon" 
+          className={`h-11 w-11 rounded-lg shadow-2xl transition-all duration-500 border border-white/5 ${settings.globeMode ? 'bg-primary text-black' : 'bg-card/90 backdrop-blur-md text-white hover:bg-white/5'}`}
+        >
+          <Globe size={20} className={settings.globeMode ? 'animate-spin-slow' : ''} />
+        </Button>
 
         <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-muted-foreground hover:bg-white/5 border border-white/5">
           <Crosshair size={20} />

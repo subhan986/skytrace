@@ -2,9 +2,9 @@
 "use client";
 
 import React, { useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, Tooltip, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, useMap, CircleMarker } from 'react-leaflet';
 import L from 'leaflet';
-import { Flight, FlightTrail, TrailColorMode, TrailPoint } from '@/types/flight';
+import { Flight, FlightTrail, TrailColorMode, MapLayer, RadarSettings } from '@/types/flight';
 import { Plane } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 
@@ -17,44 +17,59 @@ interface MapComponentProps {
   trails: Map<string, FlightTrail>;
   showAllTrails: boolean;
   trailColorMode: TrailColorMode;
+  mapLayer: MapLayer;
+  settings: RadarSettings;
   updateKey: number;
 }
 
-const MapController = ({ center, zoom, followFlight, selectedFlight }: { center: [number, number], zoom: number, followFlight: boolean, selectedFlight: Flight | null }) => {
+const MAP_TILES: Record<MapLayer, string> = {
+  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  minimal: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+  satellite: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  terrain: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+  light: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+};
+
+const MapController = ({ center, zoom, globeMode }: { center: [number, number], zoom: number, globeMode: boolean }) => {
   const map = useMap();
 
   useEffect(() => {
-    if (followFlight && selectedFlight && selectedFlight.latitude && selectedFlight.longitude) {
-      map.setView([selectedFlight.latitude, selectedFlight.longitude], map.getZoom(), { animate: true });
-    }
-  }, [center, zoom, followFlight, selectedFlight, map]);
+    map.setView(center, zoom, { animate: true });
+  }, [center, zoom, map]);
 
   return null;
 };
 
-const createAircraftIcon = (heading: number | null, isSelected: boolean) => {
-  const color = '#FACC15'; 
+const createAircraftIcon = (heading: number | null, isSelected: boolean, showLabels: boolean, callsign: string) => {
+  const color = isSelected ? '#FACC15' : '#FACC15'; 
   const scale = isSelected ? 1.4 : 1.0;
   const shadow = isSelected ? '0px 0px 12px rgba(250, 204, 21, 0.9)' : '0px 2px 5px rgba(0,0,0,0.8)';
   
   const iconHtml = renderToString(
-    <div 
-      className="aircraft-marker-container"
-      style={{ 
-        transform: `rotate(${heading || 0}deg) scale(${scale})`,
-        color: color,
-        filter: `drop-shadow(${shadow})`
-      }}
-    >
-      <Plane size={22} fill={color} fillOpacity={isSelected ? 1 : 0.85} strokeWidth={isSelected ? 2.5 : 1.5} />
+    <div className="relative flex flex-col items-center">
+      <div 
+        className="aircraft-marker-container"
+        style={{ 
+          transform: `rotate(${heading || 0}deg) scale(${scale})`,
+          color: color,
+          filter: `drop-shadow(${shadow})`
+        }}
+      >
+        <Plane size={22} fill={color} fillOpacity={isSelected ? 1 : 0.8} strokeWidth={isSelected ? 2.5 : 1.5} />
+      </div>
+      {showLabels && (
+        <div className="absolute top-7 px-1.5 py-0.5 bg-black/80 border border-white/10 rounded text-[9px] font-code text-white whitespace-nowrap backdrop-blur-sm shadow-xl pointer-events-none">
+          {callsign}
+        </div>
+      )}
     </div>
   );
 
   return L.divIcon({
     html: iconHtml,
     className: 'custom-aircraft-icon',
-    iconSize: [24, 24],
-    iconAnchor: [12, 12],
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
   });
 };
 
@@ -76,7 +91,6 @@ const TrailRenderer = ({
   mode: TrailColorMode; 
   isSelected: boolean 
 }) => {
-  // Need at least 2 points to draw a path
   if (!trail.points || trail.points.length < 2) return null;
 
   if (mode === 'altitude') {
@@ -89,10 +103,9 @@ const TrailRenderer = ({
               key={`${trail.icao24}-seg-${i}`}
               positions={[[p.lat, p.lng], [next.lat, next.lng]]}
               color={getAltitudeColor(p.alt)}
-              weight={isSelected ? 4 : 2}
-              opacity={isSelected ? 0.95 : 0.7}
+              weight={isSelected ? 4 : 1.5}
+              opacity={isSelected ? 0.9 : 0.4}
               lineCap="round"
-              lineJoin="round"
             />
           );
         })}
@@ -100,11 +113,9 @@ const TrailRenderer = ({
     );
   }
 
-  // Optimized single path rendering
   const color = isSelected ? '#FACC15' : (mode === 'fade' ? '#6366f1' : '#3b82f6');
-  const opacity = isSelected ? 0.9 : 0.5;
-  const weight = isSelected ? 3.5 : 1.8;
-  const dashArray = isSelected ? undefined : (mode === 'fade' ? "1, 4" : "4, 6");
+  const opacity = isSelected ? 0.8 : 0.4;
+  const weight = isSelected ? 3 : 1.2;
 
   return (
     <Polyline
@@ -112,9 +123,8 @@ const TrailRenderer = ({
       color={color}
       weight={weight}
       opacity={opacity}
-      dashArray={dashArray}
+      dashArray={isSelected ? undefined : "3, 6"}
       lineCap="round"
-      lineJoin="round"
     />
   );
 };
@@ -128,6 +138,8 @@ export default function MapComponent({
   trails,
   showAllTrails,
   trailColorMode,
+  mapLayer,
+  settings,
   updateKey
 }: MapComponentProps) {
   
@@ -145,45 +157,65 @@ export default function MapComponent({
     return list;
   }, [flights, selectedFlight, showAllTrails, trails, updateKey]);
 
+  // Apply Globe-like CSS transform if enabled
+  const mapStyle: React.CSSProperties = settings.globeMode ? {
+    borderRadius: '100%',
+    transform: 'perspective(1000px) rotateX(15deg) scale(1.1)',
+    boxShadow: '0 0 100px rgba(0,0,0,1) inset, 0 0 40px rgba(78, 156, 255, 0.2)',
+    overflow: 'hidden',
+    transition: 'all 1s cubic-bezier(0.4, 0, 0.2, 1)'
+  } : {
+    transition: 'all 1s cubic-bezier(0.4, 0, 0.2, 1)'
+  };
+
   return (
-    <div className="relative w-full h-full bg-background">
-      <MapContainer
-        center={center}
-        zoom={zoom}
-        scrollWheelZoom={true}
-        preferCanvas={true}
-        className="w-full h-full z-0"
-        zoomControl={false}
+    <div className={`relative w-full h-full bg-background flex items-center justify-center transition-colors duration-1000 ${settings.globeMode ? 'bg-[#0a0b0d]' : ''}`}>
+      <div 
+        className={`${settings.globeMode ? 'w-[90vh] h-[90vh] rounded-full' : 'w-full h-full'}`}
+        style={mapStyle}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        />
-        
-        <MapController center={center} zoom={zoom} followFlight={false} selectedFlight={selectedFlight} />
+        <MapContainer
+          center={center}
+          zoom={zoom}
+          scrollWheelZoom={true}
+          preferCanvas={true}
+          className="w-full h-full z-0"
+          zoomControl={false}
+          attributionControl={false}
+        >
+          <TileLayer url={MAP_TILES[mapLayer]} />
+          
+          {mapLayer === 'dark' && (
+            <div className="absolute inset-0 pointer-events-none z-[1000] opacity-30 mix-blend-overlay bg-gradient-to-t from-black via-transparent to-black" />
+          )}
 
-        {/* Render Trails */}
-        {visibleTrails.map((trail) => (
-          <TrailRenderer 
-            key={`${trail.icao24}-trail`} 
-            trail={trail} 
-            mode={trailColorMode} 
-            isSelected={selectedFlight?.icao24 === trail.icao24}
-          />
-        ))}
+          <MapController center={center} zoom={zoom} globeMode={settings.globeMode} />
 
-        {/* Render Aircraft */}
-        {flights.map((flight) => (
-          <Marker
-            key={flight.icao24}
-            position={[flight.latitude!, flight.longitude!]}
-            icon={createAircraftIcon(flight.trueTrack, selectedFlight?.icao24 === flight.icao24)}
-            eventHandlers={{
-              click: () => onSelectFlight(flight),
-            }}
-          />
-        ))}
-      </MapContainer>
+          {visibleTrails.map((trail) => (
+            <TrailRenderer 
+              key={`${trail.icao24}-trail-${updateKey}`} 
+              trail={trail} 
+              mode={trailColorMode} 
+              isSelected={selectedFlight?.icao24 === trail.icao24}
+            />
+          ))}
+
+          {flights.map((flight) => (
+            <Marker
+              key={flight.icao24}
+              position={[flight.latitude!, flight.longitude!]}
+              icon={createAircraftIcon(flight.trueTrack, selectedFlight?.icao24 === flight.icao24, settings.showLabels, flight.callsign)}
+              eventHandlers={{
+                click: () => onSelectFlight(flight),
+              }}
+            />
+          ))}
+        </MapContainer>
+      </div>
+
+      {settings.globeMode && (
+        <div className="absolute inset-0 pointer-events-none border-[40px] border-[#0a0b0d] rounded-full z-[1001]" />
+      )}
     </div>
   );
 }
