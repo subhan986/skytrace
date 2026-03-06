@@ -13,11 +13,7 @@ import {
   Radar, 
   Activity, 
   Globe, 
-  Eye, 
-  EyeOff,
-  Wind,
-  Navigation,
-  Cloud
+  Crosshair as LockIcon
 } from 'lucide-react';
 import { Airport, TrailColorMode, MapLayer, RadarSettings, Units } from '@/types/flight';
 import {
@@ -47,6 +43,7 @@ const MAJOR_AIRPORTS: Airport[] = [
 
 interface OverlayControlsProps {
   onSearchAirport: (airport: Airport) => void;
+  onSearchFlight: (callsign: string) => void;
   densityLimit: number;
   onDensityChange: (value: number) => void;
   showAllTrails: boolean;
@@ -61,6 +58,7 @@ interface OverlayControlsProps {
 
 export default function OverlayControls({ 
   onSearchAirport, 
+  onSearchFlight,
   densityLimit,
   onDensityChange,
   showAllTrails,
@@ -82,6 +80,8 @@ export default function OverlayControls({
     if (airport) {
       onSearchAirport(airport);
       setSearchValue('');
+    } else {
+      onSearchFlight(searchValue);
     }
   };
 
@@ -104,7 +104,7 @@ export default function OverlayControls({
             <Input 
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              placeholder="ICAO / IATA Scan..." 
+              placeholder="ICAO / CALLSIGN SCAN..." 
               className="pl-9 h-9 border-none bg-transparent focus-visible:ring-0 text-xs font-code uppercase"
             />
           </div>
@@ -215,10 +215,10 @@ export default function OverlayControls({
                 </div>
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <Label className="text-[9px] uppercase font-bold">Airports</Label>
+                    <Label className="text-[9px] uppercase font-bold text-primary">Auto-Follow</Label>
                     <Switch 
-                      checked={settings.showAirports} 
-                      onCheckedChange={(v) => onSettingsChange({ showAirports: v })}
+                      checked={settings.autoFollow} 
+                      onCheckedChange={(v) => onSettingsChange({ autoFollow: v })}
                     />
                   </div>
                   <div className="flex items-center justify-between">
@@ -270,10 +270,6 @@ export default function OverlayControls({
           className={`h-11 w-11 rounded-lg shadow-2xl transition-all duration-500 border border-white/5 ${settings.globeMode ? 'bg-primary text-black' : 'bg-card/90 backdrop-blur-md text-white hover:bg-white/5'}`}
         >
           <Globe size={20} className={settings.globeMode ? 'animate-spin-slow' : ''} />
-        </Button>
-
-        <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-muted-foreground hover:bg-white/5 border border-white/5">
-          <Crosshair size={20} />
         </Button>
       </div>
     </>

@@ -6,7 +6,10 @@ import dynamic from 'next/dynamic';
 import { Flight, Airport, FlightTrail, TrailPoint, TrailColorMode, MapLayer, RadarSettings } from '@/types/flight';
 import TelemetryHUD from './TelemetryHUD';
 import OverlayControls from './OverlayControls';
+import FlightList from './FlightList';
 import { Progress } from '@/components/ui/progress';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 
 const MapComponent = dynamic(() => import('./MapComponent.client'), {
   ssr: false,
@@ -53,6 +56,7 @@ export default function TrackerContainer() {
     showAirports: true,
     units: 'aviation',
     globeMode: false,
+    autoFollow: true,
     altitudeFilter: [0, 50000],
     speedFilter: [0, 1000]
   });
@@ -97,7 +101,15 @@ export default function TrackerContainer() {
 
         if (selectedFlight) {
           const updated = updatedFlights.find((f: Flight) => f.icao24 === selectedFlight.icao24);
-          if (updated) setSelectedFlight(updated);
+          if (updated) {
+            setSelectedFlight(updated);
+            if (settings.autoFollow && updated.latitude && updated.longitude) {
+              setMapView(prev => ({
+                ...prev,
+                center: [updated.latitude!, updated.longitude!]
+              }));
+            }
+          }
         }
       }
     } catch (error) {
@@ -105,7 +117,7 @@ export default function TrackerContainer() {
     } finally {
       setIsInitializing(false);
     }
-  }, [selectedFlight]);
+  }, [selectedFlight, settings.autoFollow]);
 
   useEffect(() => {
     let progress = 0;
@@ -145,15 +157,41 @@ export default function TrackerContainer() {
     return filtered;
   }, [filteredFlights, densityLimit, selectedFlight]);
 
+  // Analytics Data: Altitude Distribution
+  const altitudeChartData = useMemo(() => {
+    const bins = [0, 10000, 20000, 30000, 40000, 50000];
+    const labels = ['0-10k', '10-20k', '20-30k', '30-40k', '40k+'];
+    const counts = [0, 0, 0, 0, 0];
+    
+    visibleFlights.forEach(f => {
+      const alt = (f.baroAltitude || 0) * 3.28084;
+      for (let i = 0; i < bins.length - 1; i++) {
+        if (alt >= bins[i] && alt < bins[i+1]) {
+          counts[i]++;
+          break;
+        }
+      }
+      if (alt >= bins[bins.length-1]) counts[counts.length-1]++;
+    });
+
+    return labels.map((label, i) => ({ label, count: counts[i] }));
+  }, [visibleFlights]);
+
   const handleSelectFlight = (flight: Flight) => {
     setSelectedFlight(flight);
+    if (flight.latitude && flight.longitude) {
+      setMapView({
+        center: [flight.latitude, flight.longitude],
+        zoom: 10
+      });
+    }
   };
 
-  const handleSearchAirport = (airport: Airport) => {
-    setMapView({
-      center: [airport.lat, airport.lng],
-      zoom: 12
-    });
+  const handleSearch = (query: string) => {
+    const flight = flights.find(f => f.callsign.toLowerCase() === query.toLowerCase() || f.icao24.toLowerCase() === query.toLowerCase());
+    if (flight) {
+      handleSelectFlight(flight);
+    }
   };
 
   const updateSettings = (newSettings: Partial<RadarSettings>) => {
@@ -181,7 +219,8 @@ export default function TrackerContainer() {
   return (
     <div className={`relative w-screen h-screen overflow-hidden transition-all duration-1000 ${settings.globeMode ? 'bg-[#050607]' : 'bg-background'}`}>
       <OverlayControls 
-        onSearchAirport={handleSearchAirport} 
+        onSearchAirport={(a) => setMapView({ center: [a.lat, a.lng], zoom: 12 })} 
+        onSearchFlight={handleSearch}
         densityLimit={densityLimit}
         onDensityChange={setDensityLimit}
         showAllTrails={showAllTrails}
@@ -194,6 +233,12 @@ export default function TrackerContainer() {
         onSettingsChange={updateSettings}
       />
       
+      <FlightList 
+        flights={visibleFlights} 
+        onSelect={handleSelectFlight} 
+        selectedId={selectedFlight?.icao24} 
+      />
+
       <MapComponent 
         flights={visibleFlights}
         selectedFlight={selectedFlight}
@@ -212,28 +257,39 @@ export default function TrackerContainer() {
         <TelemetryHUD 
           flight={selectedFlight} 
           onClose={() => setSelectedFlight(null)} 
+          autoFollow={settings.autoFollow}
+          onToggleFollow={(v) => updateSettings({ autoFollow: v })}
         />
       )}
 
-      {/* Stats Overlay */}
-      <div className="fixed bottom-6 left-6 z-40 bg-card/90 backdrop-blur-md p-3 rounded-lg border border-white/5 shadow-2xl pointer-events-none">
-        <div className="flex items-center gap-6 text-[9px] font-code text-muted-foreground uppercase tracking-wider">
-          <div className="flex flex-col gap-0.5">
-            <span className="font-bold text-primary">Status</span>
-            <span className="text-white flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
-              LIVE FEED
-            </span>
+      {/* Stats & Analytics Overlay */}
+      <div className="fixed bottom-6 left-6 z-40 flex flex-col gap-4">
+        <div className="bg-card/90 backdrop-blur-md p-4 rounded-lg border border-white/5 shadow-2xl pointer-events-none w-64">
+          <div className="flex justify-between items-center mb-4">
+            <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Altitude Distribution</span>
+            <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
           </div>
-          <div className="w-[1px] h-6 bg-white/10" />
-          <div className="flex flex-col gap-0.5">
-            <span className="font-bold text-primary">Tracks</span>
-            <span className="text-white">{visibleFlights.length.toLocaleString()} DETECTED</span>
+          <div className="h-24 w-full">
+            <ChartContainer config={{ count: { label: "Aircraft", color: "hsl(var(--primary))" } }}>
+              <BarChart data={altitudeChartData}>
+                <Bar dataKey="count" fill="var(--color-count)" radius={[2, 2, 0, 0]} />
+                <XAxis dataKey="label" hide />
+                <YAxis hide />
+                <ChartTooltip content={<ChartTooltipContent hideIndicator />} />
+              </BarChart>
+            </ChartContainer>
           </div>
-          <div className="w-[1px] h-6 bg-white/10" />
-          <div className="flex flex-col gap-0.5">
-            <span className="font-bold text-primary">Environment</span>
-            <span className="text-white">{mapLayer.toUpperCase()} / {settings.globeMode ? '3D GLOBE' : '2D RADAR'}</span>
+          
+          <div className="mt-4 pt-4 border-t border-white/5 flex items-center gap-6 text-[9px] font-code text-muted-foreground uppercase tracking-wider">
+            <div className="flex flex-col gap-0.5">
+              <span className="font-bold text-primary">Tracks</span>
+              <span className="text-white">{visibleFlights.length.toLocaleString()} DETECTED</span>
+            </div>
+            <div className="w-[1px] h-6 bg-white/10" />
+            <div className="flex flex-col gap-0.5">
+              <span className="font-bold text-primary">Map</span>
+              <span className="text-white">{mapLayer.toUpperCase()}</span>
+            </div>
           </div>
         </div>
       </div>

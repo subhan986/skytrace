@@ -58,6 +58,7 @@ export interface RadarSettings {
   showAirports: boolean;
   units: Units;
   globeMode: boolean;
+  autoFollow: boolean;
   altitudeFilter: [number, number];
   speedFilter: [number, number];
 }

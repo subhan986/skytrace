@@ -1,20 +1,49 @@
 
 "use client";
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Flight } from '@/types/flight';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Plane, Navigation, Wind, ArrowUpRight, ArrowDownRight, Globe, Info, X } from 'lucide-react';
+import { Plane, Navigation, Wind, ArrowUpRight, ArrowDownRight, Globe, Info, X, MapPin, Crosshair } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface TelemetryHUDProps {
   flight: Flight | null;
   onClose: () => void;
+  autoFollow: boolean;
+  onToggleFollow: (v: boolean) => void;
 }
 
-export default function TelemetryHUD({ flight, onClose }: TelemetryHUDProps) {
+const MAJOR_AIRPORTS = [
+  { name: 'JFK', lat: 40.6413, lng: -73.7781 },
+  { name: 'LHR', lat: 51.4700, lng: -0.4543 },
+  { name: 'SIN', lat: 1.3644, lng: 103.9915 },
+  { name: 'DXB', lat: 25.2532, lng: 55.3657 },
+  { name: 'HND', lat: 35.5494, lng: 139.7798 },
+];
+
+export default function TelemetryHUD({ flight, onClose, autoFollow, onToggleFollow }: TelemetryHUDProps) {
   if (!flight) return null;
+
+  const nearestAirport = useMemo(() => {
+    if (!flight.latitude || !flight.longitude) return null;
+    let minDistance = Infinity;
+    let closest = null;
+
+    MAJOR_AIRPORTS.forEach(ap => {
+      const d = Math.sqrt(Math.pow(ap.lat - flight.latitude!, 2) + Math.pow(ap.lng - flight.longitude!, 2));
+      if (d < minDistance) {
+        minDistance = d;
+        closest = ap;
+      }
+    });
+
+    // Approximate conversion to NM
+    const nm = Math.round(minDistance * 60);
+    return { name: closest?.name, distance: nm };
+  }, [flight.latitude, flight.longitude]);
 
   const formatAltitude = (meters: number | null) => {
     if (meters === null) return '---';
@@ -45,18 +74,36 @@ export default function TelemetryHUD({ flight, onClose }: TelemetryHUDProps) {
             {flight.callsign}
           </CardTitle>
         </div>
-        <button 
-          onClick={onClose}
-          className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-muted-foreground"
-        >
-          <X size={16} />
-        </button>
+        <div className="flex items-center gap-1">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className={`h-8 w-8 rounded-full ${autoFollow ? 'text-primary' : 'text-muted-foreground'}`}
+            onClick={() => onToggleFollow(!autoFollow)}
+          >
+            <Crosshair size={14} />
+          </Button>
+          <button 
+            onClick={onClose}
+            className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-muted-foreground"
+          >
+            <X size={16} />
+          </button>
+        </div>
       </CardHeader>
       
       <CardContent className="p-4 pt-0 space-y-4">
-        <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-          <Globe size={10} className="text-primary" />
-          <span>Origin: {flight.originCountry}</span>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+            <Globe size={10} className="text-primary" />
+            <span>Origin: {flight.originCountry}</span>
+          </div>
+          {nearestAirport && (
+            <div className="flex items-center gap-1.5 text-[9px] font-code text-accent uppercase">
+              <MapPin size={10} />
+              <span>{nearestAirport.distance} NM TO {nearestAirport.name}</span>
+            </div>
+          )}
         </div>
 
         <Separator className="bg-white/5" />
