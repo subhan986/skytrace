@@ -54,7 +54,6 @@ export default function TrackerContainer() {
     showLabels: true,
     showAirports: true,
     units: 'aviation',
-    globeMode: false,
     autoFollow: true,
     altitudeFilter: [0, 50000],
     speedFilter: [0, 1000],
@@ -252,7 +251,7 @@ export default function TrackerContainer() {
   const emergencies = visibleFlights.filter(f => ['7700', '7600', '7500'].includes(f.squawk || ''));
 
   return (
-    <div className={`relative w-screen h-screen overflow-hidden transition-all duration-1000 ${settings.globeMode ? 'bg-[#050607]' : 'bg-background'}`}>
+    <div className="relative w-screen h-screen overflow-hidden bg-background">
       <OverlayControls 
         onSearchAirport={(a) => setMapView({ center: [a.lat, a.lng], zoom: 12 })} 
         onSearchFlight={handleSearch}
@@ -303,7 +302,7 @@ export default function TrackerContainer() {
       <div className="fixed bottom-6 left-6 z-40 flex flex-col gap-4 pointer-events-none">
         {/* Squawk Emergency Alerts */}
         {emergencies.length > 0 && (
-          <div className="bg-destructive/20 backdrop-blur-md p-3 rounded-lg border border-destructive/50 shadow-2xl w-72 animate-pulse pointer-events-auto">
+          <div className="bg-destructive/30 backdrop-blur-2xl p-4 rounded-xl border border-destructive/50 shadow-2xl w-72 animate-pulse pointer-events-auto">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-2 h-2 rounded-full bg-destructive" />
               <span className="text-[10px] font-black text-destructive uppercase tracking-widest">Priority Squawk Alert</span>
@@ -318,7 +317,7 @@ export default function TrackerContainer() {
         )}
 
         {/* Stats & Analytics Panel */}
-        <div className="bg-card/90 backdrop-blur-md p-4 rounded-lg border border-white/5 shadow-2xl w-72 pointer-events-auto">
+        <div className="bg-white/5 backdrop-blur-2xl p-4 rounded-xl border border-white/10 shadow-2xl w-72 pointer-events-auto">
           <div className="flex justify-between items-center mb-4">
             <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Aviation Telemetry</span>
             <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
@@ -351,7 +350,7 @@ export default function TrackerContainer() {
             </div>
           </div>
           
-          <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between text-[9px] font-code text-muted-foreground uppercase tracking-wider">
+          <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-[9px] font-code text-muted-foreground uppercase tracking-wider">
             <div className="flex flex-col gap-0.5">
               <span className="font-bold text-primary">Live Feeds</span>
               <span className="text-white">{visibleFlights.length.toLocaleString()} DETECTED</span>

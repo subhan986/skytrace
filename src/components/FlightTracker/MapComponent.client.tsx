@@ -57,9 +57,9 @@ const createAircraftIcon = (heading: number | null, isSelected: boolean, showLab
         <Plane size={22} fill={color} fillOpacity={isSelected ? 1 : 0.8} strokeWidth={isSelected ? 2.5 : 1.5} />
       </div>
       {(showLabels || isSelected) && (
-        <div className={`absolute top-7 px-1.5 py-0.5 border rounded text-[9px] font-code whitespace-nowrap backdrop-blur-sm shadow-xl pointer-events-none transition-all duration-300 ${
-          isEmergency ? 'bg-destructive/90 border-destructive text-white' : 
-          isSelected ? 'bg-primary/90 border-primary text-black' : 'bg-black/80 border-white/10 text-white'
+        <div className={`absolute top-7 px-1.5 py-0.5 border rounded-lg text-[9px] font-code whitespace-nowrap backdrop-blur-md shadow-xl pointer-events-none transition-all duration-300 ${
+          isEmergency ? 'bg-destructive/60 border-destructive/50 text-white' : 
+          isSelected ? 'bg-primary/80 border-primary/50 text-black font-bold' : 'bg-black/60 border-white/10 text-white'
         }`}>
           {callsign}
           {isEmergency && <span className="ml-1 font-black underline">SQ {squawk}</span>}
@@ -160,22 +160,9 @@ export default function MapComponent({
     return list;
   }, [flights, selectedFlight, showAllTrails, trails, updateKey]);
 
-  const mapStyle: React.CSSProperties = settings.globeMode ? {
-    borderRadius: '100%',
-    transform: 'perspective(1000px) rotateX(15deg) scale(1.1)',
-    boxShadow: '0 0 100px rgba(0,0,0,1) inset, 0 0 40px rgba(78, 156, 255, 0.2)',
-    overflow: 'hidden',
-    transition: 'all 1s cubic-bezier(0.4, 0, 0.2, 1)'
-  } : {
-    transition: 'all 1s cubic-bezier(0.4, 0, 0.2, 1)'
-  };
-
   return (
-    <div className={`relative w-full h-full bg-background flex items-center justify-center transition-colors duration-1000 ${settings.globeMode ? 'bg-[#0a0b0d]' : ''}`}>
-      <div 
-        className={`${settings.globeMode ? 'w-[90vh] h-[90vh] rounded-full' : 'w-full h-full'}`}
-        style={mapStyle}
-      >
+    <div className="relative w-full h-full bg-background flex items-center justify-center">
+      <div className="w-full h-full">
         <MapContainer
           center={center}
           zoom={zoom}
@@ -217,10 +204,6 @@ export default function MapComponent({
           ))}
         </MapContainer>
       </div>
-
-      {settings.globeMode && (
-        <div className="absolute inset-0 pointer-events-none border-[40px] border-[#0a0b0d] rounded-full z-[1001]" />
-      )}
     </div>
   );
 }

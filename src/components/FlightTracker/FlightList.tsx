@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -17,7 +18,6 @@ export default function FlightList({ flights, onSelect, selectedId }: FlightList
   const [filter, setFilter] = useState('');
 
   const filtered = flights.filter(f => {
-    // Robust safety checks for search filtering
     const callsign = (f.callsign || '').toLowerCase();
     const icao = (f.icao24 || '').toLowerCase();
     const search = filter.toLowerCase();
@@ -26,31 +26,31 @@ export default function FlightList({ flights, onSelect, selectedId }: FlightList
 
   return (
     <div className="fixed top-32 left-6 bottom-[360px] w-64 z-40 flex flex-col gap-3 group">
-      <div className="flex-1 flex flex-col p-2 bg-card/90 backdrop-blur-md rounded-lg border border-white/5 shadow-2xl transition-all duration-300 group-hover:border-primary/20 overflow-hidden">
-        <div className="relative mb-2">
-          <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" size={12} />
+      <div className="flex-1 flex flex-col p-2 bg-white/5 backdrop-blur-xl rounded-xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] transition-all duration-300 group-hover:border-primary/20 overflow-hidden">
+        <div className="relative mb-2 px-1 pt-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={12} />
           <Input 
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="FILTER TRACKS..."
-            className="h-7 pl-7 text-[10px] font-code bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-primary/30 uppercase"
+            className="h-7 pl-8 text-[10px] font-code bg-white/5 border-none focus-visible:ring-1 focus-visible:ring-primary/30 uppercase rounded-lg"
           />
         </div>
         
         <ScrollArea className="flex-1">
-          <div className="flex flex-col gap-1 pr-3">
+          <div className="flex flex-col gap-1 pr-3 pl-1">
             {filtered.map((flight) => (
               <button
                 key={flight.icao24}
                 onClick={() => onSelect(flight)}
-                className={`flex items-center justify-between p-2 rounded-md transition-all text-left ${
+                className={`flex items-center justify-between p-2.5 rounded-lg transition-all text-left ${
                   selectedId === flight.icao24 
-                    ? 'bg-primary text-black' 
-                    : 'hover:bg-white/5 text-muted-foreground hover:text-white'
+                    ? 'bg-primary text-black shadow-lg scale-[1.02]' 
+                    : 'hover:bg-white/10 text-muted-foreground hover:text-white'
                 }`}
               >
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-bold tracking-tight">
+                  <span className={`text-[10px] font-bold tracking-tight ${selectedId === flight.icao24 ? 'text-black' : 'text-white'}`}>
                     {flight.callsign || 'UNKNOWN'}
                   </span>
                   <div className="flex items-center gap-1.5 text-[8px] font-code opacity-70">
@@ -69,9 +69,9 @@ export default function FlightList({ flights, onSelect, selectedId }: FlightList
           </div>
         </ScrollArea>
         
-        <div className="mt-2 pt-2 border-t border-white/5 flex justify-between items-center px-1 shrink-0">
+        <div className="mt-2 pt-2 border-t border-white/10 flex justify-between items-center px-2 shrink-0">
           <span className="text-[9px] font-bold text-muted-foreground uppercase">Active Signals</span>
-          <Badge variant="outline" className="h-4 px-1 text-[8px] border-primary/20 text-primary">
+          <Badge variant="outline" className="h-4 px-1 text-[8px] border-primary/20 text-primary bg-primary/5">
             {filtered.length}
           </Badge>
         </div>

@@ -8,8 +8,7 @@ import {
   Search, 
   Settings2, 
   Radar, 
-  Activity, 
-  Globe
+  Activity
 } from 'lucide-react';
 import { Airport, TrailColorMode, MapLayer, RadarSettings, Units } from '@/types/flight';
 import {
@@ -84,8 +83,8 @@ export default function OverlayControls({
   return (
     <>
       <div className="fixed top-6 left-6 z-50">
-        <div className="flex items-center gap-3 p-3 bg-card/90 backdrop-blur-md rounded-lg shadow-2xl border border-white/5">
-          <div className="p-2 bg-primary text-black rounded shadow-inner">
+        <div className="flex items-center gap-3 p-3 bg-white/5 backdrop-blur-xl rounded-xl shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] border border-white/10">
+          <div className="p-2 bg-primary text-black rounded-lg shadow-lg">
             <Radar size={22} strokeWidth={2.5} />
           </div>
           <div className="pr-4 hidden sm:block">
@@ -96,7 +95,7 @@ export default function OverlayControls({
       </div>
 
       <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50">
-        <form onSubmit={handleSearch} className="flex items-center w-64 sm:w-80 gap-2 p-1.5 bg-card/90 backdrop-blur-md rounded-lg shadow-2xl border border-white/5">
+        <form onSubmit={handleSearch} className="flex items-center w-64 sm:w-80 gap-2 p-1.5 bg-white/5 backdrop-blur-xl rounded-xl shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] border border-white/10">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={14} />
             <Input 
@@ -106,7 +105,7 @@ export default function OverlayControls({
               className="pl-9 h-9 border-none bg-transparent focus-visible:ring-0 text-xs font-code uppercase"
             />
           </div>
-          <Button type="submit" size="sm" className="rounded h-8 bg-primary text-black hover:bg-primary/80 text-[10px] font-bold shrink-0">
+          <Button type="submit" size="sm" className="rounded-lg h-8 bg-primary text-black hover:bg-primary/80 text-[10px] font-bold shrink-0">
             SCAN
           </Button>
         </form>
@@ -116,11 +115,11 @@ export default function OverlayControls({
         {/* Analytics & Performance */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-primary hover:bg-white/5 border border-white/5">
+            <Button size="icon" className="h-11 w-11 rounded-xl shadow-lg bg-white/5 backdrop-blur-xl text-primary hover:bg-white/10 border border-white/10 transition-all">
               <Activity size={20} />
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="bottom" align="end" className="w-64 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
+          <PopoverContent side="bottom" align="end" className="w-64 p-4 rounded-xl shadow-2xl border-white/10 bg-black/60 backdrop-blur-2xl">
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Target Density</Label>
@@ -140,7 +139,7 @@ export default function OverlayControls({
                 />
               </div>
               
-              <div className="flex items-center justify-between py-2 border-t border-white/5">
+              <div className="flex items-center justify-between py-2 border-t border-white/10">
                 <div className="flex flex-col gap-0.5">
                   <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Target Trails</Label>
                   <span className="text-[8px] text-muted-foreground uppercase">Flight History</span>
@@ -149,13 +148,13 @@ export default function OverlayControls({
               </div>
 
               {showAllTrails && (
-                <div className="space-y-2 pt-2 border-t border-white/5">
+                <div className="space-y-2 pt-2 border-t border-white/10">
                   <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Visualization Mode</Label>
                   <Select value={trailColorMode} onValueChange={(v) => onTrailColorModeChange(v as TrailColorMode)}>
-                    <SelectTrigger className="h-8 text-[10px] bg-background border-white/5 font-code">
+                    <SelectTrigger className="h-8 text-[10px] bg-white/5 border-white/10 font-code rounded-lg">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-white/10">
+                    <SelectContent className="bg-black/90 border-white/10 backdrop-blur-xl">
                       <SelectItem value="default" className="text-[10px] font-code">SOLID RADAR</SelectItem>
                       <SelectItem value="altitude" className="text-[10px] font-code">ALTITUDE HEATMAP</SelectItem>
                       <SelectItem value="fade" className="text-[10px] font-code">TEMPORAL DECAY</SelectItem>
@@ -170,19 +169,19 @@ export default function OverlayControls({
         {/* System Settings */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-white hover:bg-white/5 border border-white/5">
+            <Button size="icon" className="h-11 w-11 rounded-xl shadow-lg bg-white/5 backdrop-blur-xl text-white hover:bg-white/10 border border-white/10 transition-all">
               <Settings2 size={20} />
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="bottom" align="end" className="w-72 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
+          <PopoverContent side="bottom" align="end" className="w-72 p-4 rounded-xl shadow-2xl border-white/10 bg-black/60 backdrop-blur-2xl">
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Map Environment</Label>
                 <Select value={mapLayer} onValueChange={(v) => onMapLayerChange(v as MapLayer)}>
-                  <SelectTrigger className="h-9 text-[10px] bg-background border-white/5 font-code">
+                  <SelectTrigger className="h-9 text-[10px] bg-white/5 border-white/10 font-code rounded-lg">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-white/10">
+                  <SelectContent className="bg-black/90 border-white/10 backdrop-blur-xl">
                     <SelectItem value="dark" className="text-[10px] font-code">TACTICAL DARK</SelectItem>
                     <SelectItem value="minimal" className="text-[10px] font-code">MINIMAL GREY</SelectItem>
                     <SelectItem value="satellite" className="text-[10px] font-code">SATELLITE IMAGERY</SelectItem>
@@ -192,7 +191,7 @@ export default function OverlayControls({
                 </Select>
               </div>
 
-              <Separator className="bg-white/5" />
+              <Separator className="bg-white/10" />
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-3">
@@ -219,25 +218,18 @@ export default function OverlayControls({
                       onCheckedChange={(v) => onSettingsChange({ autoFollow: v })}
                     />
                   </div>
-                  <div className="flex items-center justify-between">
-                    <Label className="text-[9px] uppercase font-bold text-primary">Globe Mode</Label>
-                    <Switch 
-                      checked={settings.globeMode} 
-                      onCheckedChange={(v) => onSettingsChange({ globeMode: v })}
-                    />
-                  </div>
                 </div>
               </div>
 
-              <Separator className="bg-white/5" />
+              <Separator className="bg-white/10" />
 
               <div className="space-y-2">
                 <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Units of Measure</Label>
                 <Select value={settings.units} onValueChange={(v) => onSettingsChange({ units: v as Units })}>
-                  <SelectTrigger className="h-8 text-[10px] bg-background border-white/5 font-code">
+                  <SelectTrigger className="h-8 text-[10px] bg-white/5 border-white/10 font-code rounded-lg">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-white/10">
+                  <SelectContent className="bg-black/90 border-white/10 backdrop-blur-xl">
                     <SelectItem value="aviation" className="text-[10px] font-code">AVIATION (FT/KTS)</SelectItem>
                     <SelectItem value="metric" className="text-[10px] font-code">METRIC (M/KMH)</SelectItem>
                   </SelectContent>
@@ -261,14 +253,6 @@ export default function OverlayControls({
             </div>
           </PopoverContent>
         </Popover>
-
-        <Button 
-          onClick={() => onSettingsChange({ globeMode: !settings.globeMode })}
-          size="icon" 
-          className={`h-11 w-11 rounded-lg shadow-2xl transition-all duration-500 border border-white/5 ${settings.globeMode ? 'bg-primary text-black' : 'bg-card/90 backdrop-blur-md text-white hover:bg-white/5'}`}
-        >
-          <Globe size={20} className={settings.globeMode ? 'animate-spin-slow' : ''} />
-        </Button>
       </div>
     </>
   );

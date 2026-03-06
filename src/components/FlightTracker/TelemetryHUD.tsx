@@ -10,15 +10,12 @@ import {
   Plane, 
   Navigation, 
   Wind, 
-  ArrowUpRight, 
-  ArrowDownRight, 
-  Globe, 
+  Activity, 
   Info, 
   X, 
   MapPin, 
   Crosshair, 
   Star,
-  Activity,
   History
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -114,12 +111,12 @@ export default function TelemetryHUD({
   }, [flight]);
 
   return (
-    <Card className="fixed bottom-6 right-6 w-80 shadow-2xl border-white/10 bg-black/90 backdrop-blur-xl z-50 animate-in slide-in-from-right-10 rounded-lg overflow-hidden">
+    <Card className="fixed bottom-6 right-6 w-80 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] border-white/10 bg-black/40 backdrop-blur-2xl z-50 animate-in slide-in-from-right-10 rounded-xl overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-accent to-primary opacity-50" />
       
       <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between space-y-0">
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className={`font-code ${flight.squawk === '7700' ? 'text-destructive border-destructive animate-pulse' : 'text-primary border-primary/20'} bg-primary/5 rounded`}>
+          <Badge variant="outline" className={`font-code ${flight.squawk === '7700' ? 'text-destructive border-destructive animate-pulse' : 'text-primary border-primary/20'} bg-primary/5 rounded-lg`}>
             {flight.icao24.toUpperCase()}
           </Badge>
           <div className="flex flex-col">
@@ -171,8 +168,8 @@ export default function TelemetryHUD({
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-px bg-white/5 rounded-md overflow-hidden border border-white/5">
-          <div className="bg-black/40 p-3 space-y-1">
+        <div className="grid grid-cols-2 gap-2">
+          <div className="bg-white/5 p-3 rounded-lg space-y-1 border border-white/5">
             <label className="text-[8px] uppercase font-black text-muted-foreground flex items-center gap-1.5">
               <Navigation size={8} className="text-primary" /> Altitude
             </label>
@@ -180,7 +177,7 @@ export default function TelemetryHUD({
               {formatAltitude(flight.baroAltitude)}
             </div>
           </div>
-          <div className="bg-black/40 p-3 space-y-1">
+          <div className="bg-white/5 p-3 rounded-lg space-y-1 border border-white/5">
             <label className="text-[8px] uppercase font-black text-muted-foreground flex items-center gap-1.5">
               <Wind size={8} className="text-primary" /> Speed
             </label>
@@ -188,7 +185,7 @@ export default function TelemetryHUD({
               {formatSpeed(flight.velocity)}
             </div>
           </div>
-          <div className="bg-black/40 p-3 space-y-1">
+          <div className="bg-white/5 p-3 rounded-lg space-y-1 border border-white/5">
             <label className="text-[8px] uppercase font-black text-muted-foreground flex items-center gap-1.5">
               <Activity size={8} className="text-accent" /> Vert Rate
             </label>
@@ -196,7 +193,7 @@ export default function TelemetryHUD({
               {formatVerticalRate(flight.verticalRate)}
             </div>
           </div>
-          <div className="bg-black/40 p-3 space-y-1">
+          <div className="bg-white/5 p-3 rounded-lg space-y-1 border border-white/5">
             <label className="text-[8px] uppercase font-black text-muted-foreground flex items-center gap-1.5">
               <Info size={8} className="text-primary" /> Squawk
             </label>
@@ -211,15 +208,15 @@ export default function TelemetryHUD({
             <span className="text-[8px] font-bold text-muted-foreground uppercase">Heading Vector</span>
             <span className="text-[8px] font-code text-white">{Math.round(flight.trueTrack || 0)}°</span>
           </div>
-          <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+          <div className="h-1 bg-white/10 rounded-full overflow-hidden">
             <div 
-              className="h-full bg-primary transition-all duration-500" 
+              className="h-full bg-primary transition-all duration-500 shadow-[0_0_8px_rgba(24acc15,0.5)]" 
               style={{ width: `${((flight.trueTrack || 0) / 360) * 100}%` }} 
             />
           </div>
         </div>
 
-        <div className="flex justify-between items-center text-[9px] font-code text-muted-foreground pt-2 border-t border-white/5">
+        <div className="flex justify-between items-center text-[9px] font-code text-muted-foreground pt-2 border-t border-white/10">
           <div className="flex flex-col gap-0.5">
             <span>POS: {flight.latitude?.toFixed(4)}, {flight.longitude?.toFixed(4)}</span>
           </div>
