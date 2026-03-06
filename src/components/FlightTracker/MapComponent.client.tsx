@@ -50,6 +50,7 @@ const RangeRings = ({ center, show }: { center: [number, number], show: boolean 
 
 const WeatherRadar = ({ show }: { show: boolean }) => {
   if (!show) return null;
+  // Simulated static weather cells in high-activity areas
   const clusters = [
     { pos: [52.5, 13.4] as [number, number], r: 100000, color: '#22c55e' },
     { pos: [48.8, 2.3] as [number, number], r: 150000, color: '#f59e0b' },
@@ -241,7 +242,7 @@ export default function MapComponent({
                 flight.trueTrack, 
                 selectedFlight?.icao24 === flight.icao24, 
                 settings.showLabels, 
-                flight.callsign, 
+                flight.callsign || 'N/A', 
                 settings.watchlist.includes(flight.icao24),
                 flight.squawk
               )}

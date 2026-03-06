@@ -17,6 +17,7 @@ export default function FlightList({ flights, onSelect, selectedId }: FlightList
   const [filter, setFilter] = useState('');
 
   const filtered = flights.filter(f => {
+    // Robust safety checks for search filtering
     const callsign = (f.callsign || '').toLowerCase();
     const icao = (f.icao24 || '').toLowerCase();
     const search = filter.toLowerCase();
@@ -54,7 +55,7 @@ export default function FlightList({ flights, onSelect, selectedId }: FlightList
                   </span>
                   <div className="flex items-center gap-1.5 text-[8px] font-code opacity-70">
                     <Plane size={8} />
-                    <span>{Math.round((flight.baroAltitude || 0) * 3.28084)} FT</span>
+                    <span>{Math.round((flight.baroAltitude || 0) * 3.28084).toLocaleString()} FT</span>
                   </div>
                 </div>
                 {selectedId === flight.icao24 && <ChevronRight size={12} />}
