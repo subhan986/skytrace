@@ -2,13 +2,17 @@
 
 A high-performance global flight tracking application built with Next.js, Leaflet, and a hybrid ADS-B data engine.
 
-## Deployment Setup
+## Quick Start Deployment
 
-To ensure stable data rates and higher API limits, you should provide your own OpenSky Network credentials.
+**No API keys are required to start.** You can deploy this app directly to Vercel or Firebase App Hosting, and it will function immediately using public, anonymous data streams.
 
-### Environment Variables
+## Optional: Enhanced Performance
 
-Add the following variables to your deployment environment (e.g., Vercel, Firebase App Hosting, or a local `.env.local` file):
+To bypass public rate limits and ensure the highest data refresh frequency, you can optionally provide your own OpenSky Network credentials.
+
+### Environment Variables (Optional)
+
+Add the following variables to your deployment environment (e.g., Vercel Dashboard or a local `.env.local` file) for professional-grade performance:
 
 | Variable | Description | Source |
 |----------|-------------|--------|
@@ -18,10 +22,10 @@ Add the following variables to your deployment environment (e.g., Vercel, Fireba
 
 ### Features
 
+- **Zero-Config Deployment**: Works out of the box without complex setup.
 - **Hybrid Data Engine**: Merges OpenSky and ADSB.fi for maximum global coverage.
-- **Tactical Glassmorphism UI**: High-fidelity interface with real-time telemetry.
-- **Advanced Filtering**: Filter targets by altitude, speed, and status.
-- **Watchlist & Alerts**: Track specific aircraft and receive emergency squawk notifications.
+- **Glassmorphism UI**: High-fidelity, translucent interface with real-time telemetry.
+- **Advanced Filtering**: Filter targets by altitude and status in real-time.
 - **Flight Analytics**: Live distribution charts for speed and altitude.
 
 ## Technical Stack
