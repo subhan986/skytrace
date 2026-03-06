@@ -1,7 +1,8 @@
+
 "use client";
 
 import React, { useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, useMap, Circle, CircleMarker } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { Flight, FlightTrail, TrailColorMode, MapLayer, RadarSettings } from '@/types/flight';
 import { Plane } from 'lucide-react';
@@ -35,40 +36,6 @@ const MapController = ({ center, zoom }: { center: [number, number], zoom: numbe
     map.setView(center, zoom, { animate: true });
   }, [center, zoom, map]);
   return null;
-};
-
-const RangeRings = ({ center, show }: { center: [number, number], show: boolean }) => {
-  if (!show) return null;
-  return (
-    <>
-      <Circle center={center} radius={185200} pathOptions={{ color: '#FACC15', weight: 0.5, opacity: 0.2, dashArray: '5, 10', fill: false }} />
-      <Circle center={center} radius={370400} pathOptions={{ color: '#FACC15', weight: 0.5, opacity: 0.15, dashArray: '5, 10', fill: false }} />
-      <Circle center={center} radius={555600} pathOptions={{ color: '#FACC15', weight: 0.5, opacity: 0.1, dashArray: '5, 10', fill: false }} />
-    </>
-  );
-};
-
-const WeatherRadar = ({ show }: { show: boolean }) => {
-  if (!show) return null;
-  // Simulated static weather cells in high-activity areas
-  const clusters = [
-    { pos: [52.5, 13.4] as [number, number], r: 100000, color: '#22c55e' },
-    { pos: [48.8, 2.3] as [number, number], r: 150000, color: '#f59e0b' },
-    { pos: [40.7, -74.0] as [number, number], r: 120000, color: '#ef4444' },
-    { pos: [35.6, 139.7] as [number, number], r: 80000, color: '#3b82f6' },
-  ];
-  return (
-    <>
-      {clusters.map((c, i) => (
-        <CircleMarker 
-          key={`wx-${i}`} 
-          center={c.pos} 
-          radius={20} 
-          pathOptions={{ color: 'transparent', fillColor: c.color, fillOpacity: 0.2 }} 
-        />
-      ))}
-    </>
-  );
 };
 
 const createAircraftIcon = (heading: number | null, isSelected: boolean, showLabels: boolean, callsign: string, isWatched: boolean, squawk: string | null) => {
@@ -221,9 +188,6 @@ export default function MapComponent({
           <TileLayer url={MAP_TILES[mapLayer]} />
           
           <MapController center={center} zoom={zoom} />
-
-          <RangeRings center={center} show={settings.showRangeRings} />
-          <WeatherRadar show={settings.showWeather} />
 
           {visibleTrails.map((trail) => (
             <TrailRenderer 

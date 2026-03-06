@@ -61,8 +61,5 @@ export interface RadarSettings {
   autoFollow: boolean;
   altitudeFilter: [number, number];
   speedFilter: [number, number];
-  showWeather: boolean;
-  showRangeRings: boolean;
-  showCompass: boolean;
   watchlist: string[];
 }

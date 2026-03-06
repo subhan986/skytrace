@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -57,9 +58,6 @@ export default function TrackerContainer() {
     autoFollow: true,
     altitudeFilter: [0, 50000],
     speedFilter: [0, 1000],
-    showWeather: false,
-    showRangeRings: false,
-    showCompass: true,
     watchlist: []
   });
 

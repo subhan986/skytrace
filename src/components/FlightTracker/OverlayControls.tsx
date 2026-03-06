@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -5,14 +6,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
   Search, 
-  Layers, 
   Settings2, 
   Radar, 
   Activity, 
-  Globe, 
-  Cloud,
-  Circle,
-  Star
+  Globe
 } from 'lucide-react';
 import { Airport, TrailColorMode, MapLayer, RadarSettings, Units } from '@/types/flight';
 import {
@@ -166,54 +163,6 @@ export default function OverlayControls({
                   </Select>
                 </div>
               )}
-            </div>
-          </PopoverContent>
-        </Popover>
-
-        {/* Tactical Overlays */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-white hover:bg-white/5 border border-white/5">
-              <Layers size={20} />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent side="bottom" align="end" className="w-64 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
-            <div className="space-y-4">
-              <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Tactical Overlays</Label>
-              
-              <div className="flex items-center justify-between py-1">
-                <div className="flex items-center gap-2">
-                  <Cloud size={14} className="text-muted-foreground" />
-                  <Label className="text-[10px] font-bold uppercase">Meteo Radar</Label>
-                </div>
-                <Switch checked={settings.showWeather} onCheckedChange={(v) => onSettingsChange({ showWeather: v })} />
-              </div>
-
-              <div className="flex items-center justify-between py-1">
-                <div className="flex items-center gap-2">
-                  <Circle size={14} className="text-muted-foreground" />
-                  <Label className="text-[10px] font-bold uppercase">Range Rings</Label>
-                </div>
-                <Switch checked={settings.showRangeRings} onCheckedChange={(v) => onSettingsChange({ showRangeRings: v })} />
-              </div>
-
-              <Separator className="bg-white/5" />
-
-              <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-muted-foreground">Watchlist Alerts</Label>
-                <div className="p-2 bg-background/50 rounded border border-white/5 flex flex-col gap-1">
-                  {settings.watchlist.length === 0 ? (
-                    <span className="text-[8px] italic text-muted-foreground uppercase text-center py-2">No Active Watchlist</span>
-                  ) : (
-                    settings.watchlist.map(icao => (
-                      <div key={icao} className="flex justify-between items-center px-1">
-                        <span className="text-[9px] font-code text-primary">{icao}</span>
-                        <Star size={8} fill="currentColor" className="text-accent" />
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
             </div>
           </PopoverContent>
         </Popover>
