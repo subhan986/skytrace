@@ -2,10 +2,10 @@
 "use client";
 
 import React, { useEffect, useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Polyline, useMap, CircleMarker } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, useMap, Circle, CircleMarker } from 'react-leaflet';
 import L from 'leaflet';
 import { Flight, FlightTrail, TrailColorMode, MapLayer, RadarSettings } from '@/types/flight';
-import { Plane } from 'lucide-react';
+import { Plane, Compass } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 
 interface MapComponentProps {
@@ -26,29 +26,61 @@ const MAP_TILES: Record<MapLayer, string> = {
   dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
   minimal: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
   satellite: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  terrain: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
   light: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
 };
 
-const MapController = ({ center, zoom, globeMode }: { center: [number, number], zoom: number, globeMode: boolean }) => {
+const MapController = ({ center, zoom }: { center: [number, number], zoom: number }) => {
   const map = useMap();
-
   useEffect(() => {
     map.setView(center, zoom, { animate: true });
   }, [center, zoom, map]);
-
   return null;
 };
 
-const createAircraftIcon = (heading: number | null, isSelected: boolean, showLabels: boolean, callsign: string) => {
-  const color = isSelected ? '#FACC15' : '#FACC15'; 
+const RangeRings = ({ center, show }: { center: [number, number], show: boolean }) => {
+  if (!show) return null;
+  return (
+    <>
+      <Circle center={center} radius={185200} pathOptions={{ color: '#FACC15', weight: 0.5, opacity: 0.2, dashArray: '5, 10', fill: false }} />
+      <Circle center={center} radius={370400} pathOptions={{ color: '#FACC15', weight: 0.5, opacity: 0.15, dashArray: '5, 10', fill: false }} />
+      <Circle center={center} radius={555600} pathOptions={{ color: '#FACC15', weight: 0.5, opacity: 0.1, dashArray: '5, 10', fill: false }} />
+    </>
+  );
+};
+
+const WeatherRadar = ({ show }: { show: boolean }) => {
+  if (!show) return null;
+  // Simulated weather clusters
+  const clusters = [
+    { pos: [52.5, 13.4] as [number, number], r: 100000, color: '#22c55e' },
+    { pos: [48.8, 2.3] as [number, number], r: 150000, color: '#f59e0b' },
+    { pos: [40.7, -74.0] as [number, number], r: 120000, color: '#ef4444' },
+    { pos: [35.6, 139.7] as [number, number], r: 80000, color: '#3b82f6' },
+  ];
+  return (
+    <>
+      {clusters.map((c, i) => (
+        <CircleMarker 
+          key={`wx-${i}`} 
+          center={c.pos} 
+          radius={20} 
+          pathOptions={{ color: 'transparent', fillColor: c.color, fillOpacity: 0.2 }} 
+        />
+      ))}
+    </>
+  );
+};
+
+const createAircraftIcon = (heading: number | null, isSelected: boolean, showLabels: boolean, callsign: string, isWatched: boolean, squawk: string | null) => {
+  const isEmergency = squawk === '7700' || squawk === '7600' || squawk === '7500';
+  const color = isEmergency ? '#ef4444' : (isWatched ? '#fbbf24' : '#FACC15'); 
   const scale = isSelected ? 1.4 : 1.0;
-  const shadow = isSelected ? '0px 0px 12px rgba(250, 204, 21, 0.9)' : '0px 2px 5px rgba(0,0,0,0.8)';
+  const shadow = isSelected ? `0px 0px 12px ${color}` : '0px 2px 5px rgba(0,0,0,0.8)';
   
   const iconHtml = renderToString(
     <div className="relative flex flex-col items-center">
       <div 
-        className="aircraft-marker-container"
+        className={`aircraft-marker-container ${isEmergency ? 'animate-pulse' : ''}`}
         style={{ 
           transform: `rotate(${heading || 0}deg) scale(${scale})`,
           color: color,
@@ -57,9 +89,13 @@ const createAircraftIcon = (heading: number | null, isSelected: boolean, showLab
       >
         <Plane size={22} fill={color} fillOpacity={isSelected ? 1 : 0.8} strokeWidth={isSelected ? 2.5 : 1.5} />
       </div>
-      {showLabels && (
-        <div className="absolute top-7 px-1.5 py-0.5 bg-black/80 border border-white/10 rounded text-[9px] font-code text-white whitespace-nowrap backdrop-blur-sm shadow-xl pointer-events-none">
+      {(showLabels || isSelected) && (
+        <div className={`absolute top-7 px-1.5 py-0.5 border rounded text-[9px] font-code whitespace-nowrap backdrop-blur-sm shadow-xl pointer-events-none transition-all duration-300 ${
+          isEmergency ? 'bg-destructive/90 border-destructive text-white' : 
+          isSelected ? 'bg-primary/90 border-primary text-black' : 'bg-black/80 border-white/10 text-white'
+        }`}>
           {callsign}
+          {isEmergency && <span className="ml-1 font-black underline">SQ {squawk}</span>}
         </div>
       )}
     </div>
@@ -157,7 +193,6 @@ export default function MapComponent({
     return list;
   }, [flights, selectedFlight, showAllTrails, trails, updateKey]);
 
-  // Apply Globe-like CSS transform if enabled
   const mapStyle: React.CSSProperties = settings.globeMode ? {
     borderRadius: '100%',
     transform: 'perspective(1000px) rotateX(15deg) scale(1.1)',
@@ -185,11 +220,10 @@ export default function MapComponent({
         >
           <TileLayer url={MAP_TILES[mapLayer]} />
           
-          {mapLayer === 'dark' && (
-            <div className="absolute inset-0 pointer-events-none z-[1000] opacity-30 mix-blend-overlay bg-gradient-to-t from-black via-transparent to-black" />
-          )}
+          <MapController center={center} zoom={zoom} />
 
-          <MapController center={center} zoom={zoom} globeMode={settings.globeMode} />
+          <RangeRings center={center} show={settings.showRangeRings} />
+          <WeatherRadar show={settings.showWeather} />
 
           {visibleTrails.map((trail) => (
             <TrailRenderer 
@@ -204,7 +238,14 @@ export default function MapComponent({
             <Marker
               key={flight.icao24}
               position={[flight.latitude!, flight.longitude!]}
-              icon={createAircraftIcon(flight.trueTrack, selectedFlight?.icao24 === flight.icao24, settings.showLabels, flight.callsign)}
+              icon={createAircraftIcon(
+                flight.trueTrack, 
+                selectedFlight?.icao24 === flight.icao24, 
+                settings.showLabels, 
+                flight.callsign, 
+                settings.watchlist.includes(flight.icao24),
+                flight.squawk
+              )}
               eventHandlers={{
                 click: () => onSelectFlight(flight),
               }}
@@ -212,6 +253,24 @@ export default function MapComponent({
           ))}
         </MapContainer>
       </div>
+
+      {settings.showCompass && !settings.globeMode && (
+        <div className="absolute top-32 right-6 p-2 bg-card/80 backdrop-blur-md rounded-full border border-white/10 text-primary animate-in fade-in zoom-in">
+          <div className="relative w-12 h-12 flex items-center justify-center">
+            <span className="absolute top-0 text-[8px] font-bold">N</span>
+            <span className="absolute right-0 text-[8px] font-bold">E</span>
+            <span className="absolute bottom-0 text-[8px] font-bold">S</span>
+            <span className="absolute left-0 text-[8px] font-bold">W</span>
+            <div 
+              className="transition-transform duration-500" 
+              style={{ transform: `rotate(${selectedFlight?.trueTrack || 0}deg)` }}
+            >
+              <div className="w-0.5 h-6 bg-primary rounded-full" />
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 border-t-2 border-l-2 border-primary rotate-45" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {settings.globeMode && (
         <div className="absolute inset-0 pointer-events-none border-[40px] border-[#0a0b0d] rounded-full z-[1001]" />

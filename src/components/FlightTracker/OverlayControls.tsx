@@ -13,7 +13,10 @@ import {
   Radar, 
   Activity, 
   Globe, 
-  Crosshair as LockIcon
+  Cloud,
+  Circle,
+  Compass,
+  Star
 } from 'lucide-react';
 import { Airport, TrailColorMode, MapLayer, RadarSettings, Units } from '@/types/flight';
 import {
@@ -94,7 +97,7 @@ export default function OverlayControls({
           </div>
           <div className="pr-4">
             <h1 className="text-lg font-black text-primary tracking-tighter leading-none uppercase">SkyTrace</h1>
-            <p className="text-[9px] font-bold text-muted-foreground tracking-[0.3em] uppercase">V3 Tactical Core</p>
+            <p className="text-[9px] font-bold text-muted-foreground tracking-[0.3em] uppercase">Tactical Radar V4</p>
           </div>
         </div>
       </div>
@@ -117,7 +120,7 @@ export default function OverlayControls({
       </div>
 
       <div className="fixed top-6 right-6 z-50 flex flex-col gap-3">
-        {/* Performance & Density */}
+        {/* Analytics & Performance */}
         <Popover>
           <PopoverTrigger asChild>
             <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-primary hover:bg-white/5 border border-white/5">
@@ -147,14 +150,14 @@ export default function OverlayControls({
               <div className="flex items-center justify-between py-2 border-t border-white/5">
                 <div className="flex flex-col gap-0.5">
                   <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Target Trails</Label>
-                  <span className="text-[8px] text-muted-foreground uppercase">Show ADS-B History</span>
+                  <span className="text-[8px] text-muted-foreground uppercase">Flight History</span>
                 </div>
                 <Switch checked={showAllTrails} onCheckedChange={onToggleTrails} />
               </div>
 
               {showAllTrails && (
                 <div className="space-y-2 pt-2 border-t border-white/5">
-                  <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Trail Visualization</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Visualization Mode</Label>
                   <Select value={trailColorMode} onValueChange={(v) => onTrailColorModeChange(v as TrailColorMode)}>
                     <SelectTrigger className="h-8 text-[10px] bg-background border-white/5 font-code">
                       <SelectValue />
@@ -171,7 +174,63 @@ export default function OverlayControls({
           </PopoverContent>
         </Popover>
 
-        {/* Global Settings */}
+        {/* Tactical Overlays */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-white hover:bg-white/5 border border-white/5">
+              <Layers size={20} />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent side="left" className="w-64 p-4 rounded-lg shadow-2xl border-white/10 bg-card/95">
+            <div className="space-y-4">
+              <Label className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Tactical Overlays</Label>
+              
+              <div className="flex items-center justify-between py-1">
+                <div className="flex items-center gap-2">
+                  <Cloud size={14} className="text-muted-foreground" />
+                  <Label className="text-[10px] font-bold uppercase">Meteo Radar</Label>
+                </div>
+                <Switch checked={settings.showWeather} onCheckedChange={(v) => onSettingsChange({ showWeather: v })} />
+              </div>
+
+              <div className="flex items-center justify-between py-1">
+                <div className="flex items-center gap-2">
+                  <Circle size={14} className="text-muted-foreground" />
+                  <Label className="text-[10px] font-bold uppercase">Range Rings</Label>
+                </div>
+                <Switch checked={settings.showRangeRings} onCheckedChange={(v) => onSettingsChange({ showRangeRings: v })} />
+              </div>
+
+              <div className="flex items-center justify-between py-1">
+                <div className="flex items-center gap-2">
+                  <Compass size={14} className="text-muted-foreground" />
+                  <Label className="text-[10px] font-bold uppercase">Compass Rose</Label>
+                </div>
+                <Switch checked={settings.showCompass} onCheckedChange={(v) => onSettingsChange({ showCompass: v })} />
+              </div>
+
+              <Separator className="bg-white/5" />
+
+              <div className="space-y-2">
+                <Label className="text-[10px] font-bold uppercase text-muted-foreground">Watchlist Alerts</Label>
+                <div className="p-2 bg-background/50 rounded border border-white/5 flex flex-col gap-1">
+                  {settings.watchlist.length === 0 ? (
+                    <span className="text-[8px] italic text-muted-foreground uppercase text-center py-2">No Active Watchlist</span>
+                  ) : (
+                    settings.watchlist.map(icao => (
+                      <div key={icao} className="flex justify-between items-center px-1">
+                        <span className="text-[9px] font-code text-primary">{icao}</span>
+                        <Star size={8} fill="currentColor" className="text-accent" />
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        {/* System Settings */}
         <Popover>
           <PopoverTrigger asChild>
             <Button size="icon" className="h-11 w-11 rounded-lg shadow-2xl bg-card/90 backdrop-blur-md text-white hover:bg-white/5 border border-white/5">
@@ -190,7 +249,6 @@ export default function OverlayControls({
                     <SelectItem value="dark" className="text-[10px] font-code">TACTICAL DARK</SelectItem>
                     <SelectItem value="minimal" className="text-[10px] font-code">MINIMAL GREY</SelectItem>
                     <SelectItem value="satellite" className="text-[10px] font-code">SATELLITE IMAGERY</SelectItem>
-                    <SelectItem value="terrain" className="text-[10px] font-code">TERRAIN TOPOGRAPHY</SelectItem>
                     <SelectItem value="light" className="text-[10px] font-code">STANDARD LIGHT</SelectItem>
                   </SelectContent>
                 </Select>
@@ -217,7 +275,7 @@ export default function OverlayControls({
                 </div>
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <Label className="text-[9px] uppercase font-bold text-primary">Auto-Follow</Label>
+                    <Label className="text-[9px] uppercase font-bold text-primary">Lock Cam</Label>
                     <Switch 
                       checked={settings.autoFollow} 
                       onCheckedChange={(v) => onSettingsChange({ autoFollow: v })}
@@ -251,7 +309,7 @@ export default function OverlayControls({
               <div className="space-y-4 pt-2">
                 <div className="space-y-2">
                   <div className="flex justify-between text-[9px] font-bold uppercase">
-                    <span>Altitude Filter</span>
+                    <span>Altitude Floor</span>
                     <span className="text-primary">{settings.altitudeFilter[1] === 50000 ? 'FL500+' : `${Math.round(settings.altitudeFilter[1])} FT`}</span>
                   </div>
                   <Slider 

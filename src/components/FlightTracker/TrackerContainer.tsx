@@ -9,7 +9,7 @@ import OverlayControls from './OverlayControls';
 import FlightList from './FlightList';
 import { Progress } from '@/components/ui/progress';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer } from 'recharts';
+import { Bar, BarChart, XAxis, YAxis, ResponsiveContainer, Line, LineChart } from 'recharts';
 
 const MapComponent = dynamic(() => import('./MapComponent.client'), {
   ssr: false,
@@ -58,7 +58,11 @@ export default function TrackerContainer() {
     globeMode: false,
     autoFollow: true,
     altitudeFilter: [0, 50000],
-    speedFilter: [0, 1000]
+    speedFilter: [0, 1000],
+    showWeather: false,
+    showRangeRings: false,
+    showCompass: true,
+    watchlist: []
   });
 
   const fetchFlights = useCallback(async () => {
@@ -177,6 +181,25 @@ export default function TrackerContainer() {
     return labels.map((label, i) => ({ label, count: counts[i] }));
   }, [visibleFlights]);
 
+  const speedChartData = useMemo(() => {
+    const bins = [0, 100, 250, 400, 550, 700];
+    const labels = ['Lo', 'Tax', 'App', 'Crz', 'Hi'];
+    const counts = [0, 0, 0, 0, 0];
+    
+    visibleFlights.forEach(f => {
+      const speed = (f.velocity || 0) * 1.94384;
+      for (let i = 0; i < bins.length - 1; i++) {
+        if (speed >= bins[i] && speed < bins[i+1]) {
+          counts[i]++;
+          break;
+        }
+      }
+      if (speed >= bins[bins.length-1]) counts[counts.length-1]++;
+    });
+
+    return labels.map((label, i) => ({ label, count: counts[i] }));
+  }, [visibleFlights]);
+
   const handleSelectFlight = (flight: Flight) => {
     setSelectedFlight(flight);
     if (flight.latitude && flight.longitude) {
@@ -196,6 +219,18 @@ export default function TrackerContainer() {
 
   const updateSettings = (newSettings: Partial<RadarSettings>) => {
     setSettings(prev => ({ ...prev, ...newSettings }));
+  };
+
+  const toggleWatchlist = (icao: string) => {
+    setSettings(prev => {
+      const isWatched = prev.watchlist.includes(icao);
+      return {
+        ...prev,
+        watchlist: isWatched 
+          ? prev.watchlist.filter(id => id !== icao)
+          : [...prev.watchlist, icao]
+      };
+    });
   };
 
   if (isInitializing && loadingProgress < 100) {
@@ -259,39 +294,74 @@ export default function TrackerContainer() {
           onClose={() => setSelectedFlight(null)} 
           autoFollow={settings.autoFollow}
           onToggleFollow={(v) => updateSettings({ autoFollow: v })}
+          isWatched={settings.watchlist.includes(selectedFlight.icao24)}
+          onToggleWatchlist={() => toggleWatchlist(selectedFlight.icao24)}
         />
       )}
 
       {/* Stats & Analytics Overlay */}
       <div className="fixed bottom-6 left-6 z-40 flex flex-col gap-4">
-        <div className="bg-card/90 backdrop-blur-md p-4 rounded-lg border border-white/5 shadow-2xl pointer-events-none w-64">
+        <div className="bg-card/90 backdrop-blur-md p-4 rounded-lg border border-white/5 shadow-2xl pointer-events-none w-72">
           <div className="flex justify-between items-center mb-4">
-            <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Altitude Distribution</span>
+            <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Aviation Telemetry</span>
             <div className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse" />
           </div>
-          <div className="h-24 w-full">
-            <ChartContainer config={{ count: { label: "Aircraft", color: "hsl(var(--primary))" } }}>
-              <BarChart data={altitudeChartData}>
-                <Bar dataKey="count" fill="var(--color-count)" radius={[2, 2, 0, 0]} />
-                <XAxis dataKey="label" hide />
-                <YAxis hide />
-                <ChartTooltip content={<ChartTooltipContent hideIndicator />} />
-              </BarChart>
-            </ChartContainer>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <span className="text-[8px] text-muted-foreground uppercase font-bold">Alt Density</span>
+              <div className="h-16 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={altitudeChartData}>
+                    <Bar dataKey="count" fill="hsl(var(--primary))" radius={[1, 1, 0, 0]} />
+                    <XAxis dataKey="label" hide />
+                    <YAxis hide />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <span className="text-[8px] text-muted-foreground uppercase font-bold">Speed Profile</span>
+              <div className="h-16 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={speedChartData}>
+                    <Bar dataKey="count" fill="hsl(var(--accent))" radius={[1, 1, 0, 0]} />
+                    <XAxis dataKey="label" hide />
+                    <YAxis hide />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
           </div>
           
-          <div className="mt-4 pt-4 border-t border-white/5 flex items-center gap-6 text-[9px] font-code text-muted-foreground uppercase tracking-wider">
+          <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between text-[9px] font-code text-muted-foreground uppercase tracking-wider">
             <div className="flex flex-col gap-0.5">
-              <span className="font-bold text-primary">Tracks</span>
+              <span className="font-bold text-primary">Live Feeds</span>
               <span className="text-white">{visibleFlights.length.toLocaleString()} DETECTED</span>
             </div>
             <div className="w-[1px] h-6 bg-white/10" />
-            <div className="flex flex-col gap-0.5">
-              <span className="font-bold text-primary">Map</span>
-              <span className="text-white">{mapLayer.toUpperCase()}</span>
+            <div className="flex flex-col gap-0.5 text-right">
+              <span className="font-bold text-primary">Watchlist</span>
+              <span className="text-white">{settings.watchlist.length} TARGETS</span>
             </div>
           </div>
         </div>
+
+        {/* Squawk Emergency Alerts */}
+        {visibleFlights.some(f => f.squawk === '7700' || f.squawk === '7600' || f.squawk === '7500') && (
+          <div className="bg-destructive/20 backdrop-blur-md p-3 rounded-lg border border-destructive/50 shadow-2xl w-72 animate-pulse">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-2 h-2 rounded-full bg-destructive" />
+              <span className="text-[10px] font-black text-destructive uppercase tracking-widest">Priority Squawk Alert</span>
+            </div>
+            {visibleFlights.filter(f => ['7700', '7600', '7500'].includes(f.squawk || '')).map(f => (
+              <div key={f.icao24} className="flex justify-between items-center text-[10px] font-code py-1">
+                <span className="text-white font-bold">{f.callsign || f.icao24}</span>
+                <span className="text-destructive font-black">SQ {f.squawk}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
