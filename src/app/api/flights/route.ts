@@ -5,15 +5,26 @@ const ADSB_FI_URL = 'https://api.adsb.fi/v1/snapshot';
 
 export async function GET() {
   try {
+    const openSkyHeaders: HeadersInit = {};
+    
+    // Support for OpenSky Authentication if provided in environment variables
+    if (process.env.OPENSKY_USERNAME && process.env.OPENSKY_PASSWORD) {
+      const auth = Buffer.from(`${process.env.OPENSKY_USERNAME}:${process.env.OPENSKY_PASSWORD}`).toString('base64');
+      openSkyHeaders['Authorization'] = `Basic ${auth}`;
+    }
+
     // Initiate both fetches in parallel for speed and coverage
     const [openSkyRes, adsbFiRes] = await Promise.allSettled([
-      fetch(OPENSKY_URL, { next: { revalidate: 10 } }),
+      fetch(OPENSKY_URL, { 
+        headers: openSkyHeaders,
+        next: { revalidate: 10 } 
+      }),
       fetch(ADSB_FI_URL, { next: { revalidate: 10 } })
     ]);
 
     const flightMap = new Map();
 
-    // Process ADSB.fi Data First (often has more detailed callsigns/metadata)
+    // Process ADSB.fi Data (High density, often includes ground traffic)
     if (adsbFiRes.status === 'fulfilled' && adsbFiRes.value.ok) {
       try {
         const adsbData = await adsbFiRes.value.json();
@@ -44,11 +55,11 @@ export async function GET() {
           });
         }
       } catch (e) {
-        console.error('ADSB.fi processing error:', e);
+        // Silently fail for individual source errors to maintain uptime
       }
     }
 
-    // Process OpenSky Data and Merge/Overlay
+    // Process OpenSky Data and Merge/Overlay (Reliable global coverage)
     if (openSkyRes.status === 'fulfilled' && openSkyRes.value.ok) {
       try {
         const data = await openSkyRes.value.json();
@@ -62,7 +73,7 @@ export async function GET() {
           if (lat !== null && lon !== null) {
             const existing = flightMap.get(icao);
             
-            // Prefer existing ADSB.fi data if available, but fill gaps from OpenSky
+            // Merge logic: Prefer ADSB.fi for metadata, but use OpenSky for global tracking
             flightMap.set(icao, {
               icao24: icao,
               callsign: state[1]?.trim() || (existing?.callsign && existing.callsign !== 'N/A' ? existing.callsign : 'N/A'),
@@ -85,7 +96,7 @@ export async function GET() {
           }
         });
       } catch (e) {
-        console.error('OpenSky processing error:', e);
+        // Silently fail for individual source errors
       }
     }
 
@@ -96,11 +107,12 @@ export async function GET() {
       meta: {
         count: flights.length,
         timestamp: Date.now(),
-        sources: ['OpenSky', 'ADSB.fi']
+        sources: ['OpenSky', 'ADSB.fi'],
+        authenticated: !!(process.env.OPENSKY_USERNAME)
       }
     });
   } catch (error) {
-    console.error('Multi-Source Radar Proxy Error:', error);
+    console.error('Hybrid Radar Proxy Error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
