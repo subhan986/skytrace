@@ -87,7 +87,7 @@ export default function OverlayControls({
 
   return (
     <>
-      <div className="fixed top-6 left-6 z-50 flex flex-col gap-4">
+      <div className="fixed top-6 left-6 z-50">
         <div className="flex items-center gap-3 p-3 bg-card/90 backdrop-blur-md rounded-lg shadow-2xl border border-white/5">
           <div className="p-2 bg-primary text-black rounded shadow-inner">
             <Radar size={22} strokeWidth={2.5} />
@@ -97,7 +97,9 @@ export default function OverlayControls({
             <p className="text-[9px] font-bold text-muted-foreground tracking-[0.3em] uppercase">V3 Tactical Core</p>
           </div>
         </div>
+      </div>
 
+      <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50">
         <form onSubmit={handleSearch} className="flex items-center w-80 gap-2 p-1.5 bg-card/90 backdrop-blur-md rounded-lg shadow-2xl border border-white/5">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={14} />
