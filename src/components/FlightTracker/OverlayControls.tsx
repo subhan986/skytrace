@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -13,7 +12,6 @@ import {
   Globe, 
   Cloud,
   Circle,
-  Compass,
   Star
 } from 'lucide-react';
 import { Airport, TrailColorMode, MapLayer, RadarSettings, Units } from '@/types/flight';
@@ -199,14 +197,6 @@ export default function OverlayControls({
                 <Switch checked={settings.showRangeRings} onCheckedChange={(v) => onSettingsChange({ showRangeRings: v })} />
               </div>
 
-              <div className="flex items-center justify-between py-1">
-                <div className="flex items-center gap-2">
-                  <Compass size={14} className="text-muted-foreground" />
-                  <Label className="text-[10px] font-bold uppercase">Compass Rose</Label>
-                </div>
-                <Switch checked={settings.showCompass} onCheckedChange={(v) => onSettingsChange({ showCompass: v })} />
-              </div>
-
               <Separator className="bg-white/5" />
 
               <div className="space-y-2">
@@ -248,6 +238,7 @@ export default function OverlayControls({
                     <SelectItem value="minimal" className="text-[10px] font-code">MINIMAL GREY</SelectItem>
                     <SelectItem value="satellite" className="text-[10px] font-code">SATELLITE IMAGERY</SelectItem>
                     <SelectItem value="light" className="text-[10px] font-code">STANDARD LIGHT</SelectItem>
+                    <SelectItem value="terrain" className="text-[10px] font-code">TERRAIN MAP</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

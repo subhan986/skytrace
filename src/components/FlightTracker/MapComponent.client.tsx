@@ -1,11 +1,10 @@
-
 "use client";
 
 import React, { useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap, Circle, CircleMarker } from 'react-leaflet';
 import L from 'leaflet';
 import { Flight, FlightTrail, TrailColorMode, MapLayer, RadarSettings } from '@/types/flight';
-import { Plane, Compass } from 'lucide-react';
+import { Plane } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 
 interface MapComponentProps {
@@ -26,7 +25,8 @@ const MAP_TILES: Record<MapLayer, string> = {
   dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
   minimal: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
   satellite: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  light: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+  light: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  terrain: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
 };
 
 const MapController = ({ center, zoom }: { center: [number, number], zoom: number }) => {
@@ -50,7 +50,6 @@ const RangeRings = ({ center, show }: { center: [number, number], show: boolean 
 
 const WeatherRadar = ({ show }: { show: boolean }) => {
   if (!show) return null;
-  // Simulated weather clusters
   const clusters = [
     { pos: [52.5, 13.4] as [number, number], r: 100000, color: '#22c55e' },
     { pos: [48.8, 2.3] as [number, number], r: 150000, color: '#f59e0b' },
@@ -111,11 +110,11 @@ const createAircraftIcon = (heading: number | null, isSelected: boolean, showLab
 
 const getAltitudeColor = (altMeters: number) => {
   const feet = altMeters * 3.28084;
-  if (feet < 5000) return '#ef4444'; // Red
-  if (feet < 15000) return '#f59e0b'; // Orange
-  if (feet < 25000) return '#facc15'; // Yellow
-  if (feet < 35000) return '#22c55e'; // Green
-  return '#3b82f6'; // Blue
+  if (feet < 5000) return '#ef4444';
+  if (feet < 15000) return '#f59e0b';
+  if (feet < 25000) return '#facc15';
+  if (feet < 35000) return '#22c55e';
+  return '#3b82f6';
 };
 
 const TrailRenderer = ({ 
@@ -253,24 +252,6 @@ export default function MapComponent({
           ))}
         </MapContainer>
       </div>
-
-      {settings.showCompass && !settings.globeMode && (
-        <div className="absolute top-32 right-6 p-2 bg-card/80 backdrop-blur-md rounded-full border border-white/10 text-primary animate-in fade-in zoom-in">
-          <div className="relative w-12 h-12 flex items-center justify-center">
-            <span className="absolute top-0 text-[8px] font-bold">N</span>
-            <span className="absolute right-0 text-[8px] font-bold">E</span>
-            <span className="absolute bottom-0 text-[8px] font-bold">S</span>
-            <span className="absolute left-0 text-[8px] font-bold">W</span>
-            <div 
-              className="transition-transform duration-500" 
-              style={{ transform: `rotate(${selectedFlight?.trueTrack || 0}deg)` }}
-            >
-              <div className="w-0.5 h-6 bg-primary rounded-full" />
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-2 border-t-2 border-l-2 border-primary rotate-45" />
-            </div>
-          </div>
-        </div>
-      )}
 
       {settings.globeMode && (
         <div className="absolute inset-0 pointer-events-none border-[40px] border-[#0a0b0d] rounded-full z-[1001]" />
