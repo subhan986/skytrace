@@ -1,10 +1,11 @@
+
 "use client";
 
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Map as MapIcon, Layers, Satellite, Crosshair, Radar, Activity } from 'lucide-react';
-import { MapLayer, Airport } from '@/types/flight';
+import { Search, Map as MapIcon, Layers, Satellite, Crosshair, Radar, Activity, Route, Palette } from 'lucide-react';
+import { MapLayer, Airport, TrailColorMode } from '@/types/flight';
 import {
   Popover,
   PopoverContent,
@@ -12,6 +13,14 @@ import {
 } from "@/components/ui/popover";
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const MAJOR_AIRPORTS: Airport[] = [
   { name: 'John F. Kennedy', iata: 'JFK', icao: 'KJFK', city: 'New York', country: 'USA', lat: 40.6413, lng: -73.7781, altitude: 13 },
@@ -25,12 +34,20 @@ interface OverlayControlsProps {
   onSearchAirport: (airport: Airport) => void;
   densityLimit: number;
   onDensityChange: (value: number) => void;
+  showAllTrails: boolean;
+  onToggleTrails: (show: boolean) => void;
+  trailColorMode: TrailColorMode;
+  onTrailColorModeChange: (mode: TrailColorMode) => void;
 }
 
 export default function OverlayControls({ 
   onSearchAirport, 
   densityLimit,
-  onDensityChange
+  onDensityChange,
+  showAllTrails,
+  onToggleTrails,
+  trailColorMode,
+  onTrailColorModeChange
 }: OverlayControlsProps) {
   const [searchValue, setSearchValue] = useState('');
 
@@ -100,8 +117,33 @@ export default function OverlayControls({
                   className="py-4"
                 />
               </div>
+              
+              <div className="flex items-center justify-between py-2 border-t border-white/5">
+                <div className="flex flex-col gap-0.5">
+                  <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Flight Trails</Label>
+                  <span className="text-[8px] text-muted-foreground uppercase">Toggle ADS-B History</span>
+                </div>
+                <Switch checked={showAllTrails} onCheckedChange={onToggleTrails} />
+              </div>
+
+              {showAllTrails && (
+                <div className="space-y-2 pt-2 border-t border-white/5">
+                  <Label className="text-[10px] font-bold uppercase tracking-[0.1em]">Visual Mode</Label>
+                  <Select value={trailColorMode} onValueChange={(v) => onTrailColorModeChange(v as TrailColorMode)}>
+                    <SelectTrigger className="h-8 text-[10px] bg-background border-white/5 font-code">
+                      <SelectValue placeholder="Select Trail Mode" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-white/10">
+                      <SelectItem value="default" className="text-[10px] font-code">SOLID BLUE</SelectItem>
+                      <SelectItem value="altitude" className="text-[10px] font-code">ALTITUDE GRADIENT</SelectItem>
+                      <SelectItem value="fade" className="text-[10px] font-code">TEMPORAL FADE</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               <p className="text-[10px] text-muted-foreground/60 leading-tight">
-                Increasing contact density may impact system telemetry updates.
+                Increasing contact density and active trails may impact system telemetry updates.
               </p>
             </div>
           </PopoverContent>

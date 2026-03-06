@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
-import { Flight, Airport } from '@/types/flight';
+import { Flight, Airport, FlightTrail, TrailPoint, TrailColorMode } from '@/types/flight';
 import TelemetryHUD from './TelemetryHUD';
 import OverlayControls from './OverlayControls';
 import { Progress } from '@/components/ui/progress';
@@ -12,6 +13,22 @@ const MapComponent = dynamic(() => import('./MapComponent.client'), {
   loading: () => <div className="w-full h-full bg-background flex items-center justify-center text-primary font-code uppercase text-xs tracking-widest">Initializing Tactical Core...</div>
 });
 
+// Helper for distance check (approximate 50m)
+const hasMovedSignificantly = (p1: TrailPoint, lat: number, lng: number) => {
+  if (!p1) return true;
+  const R = 6371e3; // meters
+  const φ1 = p1.lat * Math.PI/180;
+  const φ2 = lat * Math.PI/180;
+  const Δφ = (lat-p1.lat) * Math.PI/180;
+  const Δλ = (lng-p1.lng) * Math.PI/180;
+  const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+          Math.cos(φ1) * Math.cos(φ2) *
+          Math.sin(Δλ/2) * Math.sin(Δλ/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const d = R * c;
+  return d > 50; // 50 meters
+};
+
 export default function TrackerContainer() {
   const [flights, setFlights] = useState<Flight[]>([]);
   const [selectedFlight, setSelectedFlight] = useState<Flight | null>(null);
@@ -19,29 +36,68 @@ export default function TrackerContainer() {
     center: [51.5074, -0.1278],
     zoom: 6
   });
-  const [historyTrail, setHistoryTrail] = useState<[number, number][]>([]);
+  
+  // State for all flight trails
+  const trailsRef = useRef<Map<string, FlightTrail>>(new Map());
+  const [trailsUpdateKey, setTrailsUpdateKey] = useState(0); // Trigger re-render for trails
+  
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isInitializing, setIsInitializing] = useState(true);
   const [densityLimit, setDensityLimit] = useState(500);
+  
+  // UI Settings for trails
+  const [showAllTrails, setShowAllTrails] = useState(false);
+  const [trailColorMode, setTrailColorMode] = useState<TrailColorMode>('default');
 
   const fetchFlights = useCallback(async () => {
     try {
       const response = await fetch('/api/flights');
       const data = await response.json();
       if (data.flights) {
-        setFlights(data.flights);
+        const now = Date.now();
+        const updatedFlights: Flight[] = data.flights;
+        setFlights(updatedFlights);
         
-        if (selectedFlight) {
-          const updated = data.flights.find((f: Flight) => f.icao24 === selectedFlight.icao24);
-          if (updated) {
-            setSelectedFlight(updated);
-            setHistoryTrail(prev => {
-              const last = prev[prev.length - 1];
-              if (last && last[0] === updated.latitude && last[1] === updated.longitude) return prev;
-              const nextTrail = [...prev, [updated.latitude!, updated.longitude!] as [number, number]];
-              return nextTrail.slice(-100);
-            });
+        // Update Trails
+        updatedFlights.forEach(f => {
+          if (f.latitude === null || f.longitude === null) return;
+          
+          let trail = trailsRef.current.get(f.icao24);
+          if (!trail) {
+            trail = { icao24: f.icao24, points: [], lastSeen: now };
+            trailsRef.current.set(f.icao24, trail);
           }
+          
+          trail.lastSeen = now;
+          const lastPoint = trail.points[trail.points.length - 1];
+          
+          if (!lastPoint || hasMovedSignificantly(lastPoint, f.latitude, f.longitude)) {
+            trail.points.push({
+              lat: f.latitude,
+              lng: f.longitude,
+              alt: f.baroAltitude || 0,
+              ts: now
+            });
+            
+            // Keep points within limit (200-500)
+            if (trail.points.length > 300) {
+              trail.points.shift();
+            }
+          }
+        });
+
+        // Cleanup stale trails (> 2 minutes)
+        for (const [icao, trail] of trailsRef.current.entries()) {
+          if (now - trail.lastSeen > 120000) {
+            trailsRef.current.delete(icao);
+          }
+        }
+        
+        setTrailsUpdateKey(prev => prev + 1);
+
+        if (selectedFlight) {
+          const updated = updatedFlights.find((f: Flight) => f.icao24 === selectedFlight.icao24);
+          if (updated) setSelectedFlight(updated);
         }
       }
     } catch (error) {
@@ -63,6 +119,7 @@ export default function TrackerContainer() {
     }, 150);
     
     fetchFlights();
+    // Throttled to every 12 seconds as per API availability and spec
     const poll = setInterval(fetchFlights, 12000);
     
     return () => {
@@ -82,7 +139,6 @@ export default function TrackerContainer() {
 
   const handleSelectFlight = (flight: Flight) => {
     setSelectedFlight(flight);
-    setHistoryTrail([[flight.latitude!, flight.longitude!]]);
   };
 
   const handleSearchAirport = (airport: Airport) => {
@@ -116,6 +172,10 @@ export default function TrackerContainer() {
         onSearchAirport={handleSearchAirport} 
         densityLimit={densityLimit}
         onDensityChange={setDensityLimit}
+        showAllTrails={showAllTrails}
+        onToggleTrails={setShowAllTrails}
+        trailColorMode={trailColorMode}
+        onTrailColorModeChange={setTrailColorMode}
       />
       
       <MapComponent 
@@ -124,7 +184,10 @@ export default function TrackerContainer() {
         onSelectFlight={handleSelectFlight}
         center={mapView.center}
         zoom={mapView.zoom}
-        historyTrail={historyTrail}
+        trails={trailsRef.current}
+        showAllTrails={showAllTrails}
+        trailColorMode={trailColorMode}
+        updateKey={trailsUpdateKey}
       />
 
       {selectedFlight && (
@@ -132,7 +195,6 @@ export default function TrackerContainer() {
           flight={selectedFlight} 
           onClose={() => {
             setSelectedFlight(null);
-            setHistoryTrail([]);
           }} 
         />
       )}
@@ -154,8 +216,8 @@ export default function TrackerContainer() {
           </div>
           <div className="w-[1px] h-6 bg-white/10" />
           <div className="flex flex-col gap-0.5">
-            <span className="font-bold text-primary">MAP</span>
-            <span>TACTICAL GREY</span>
+            <span className="font-bold text-primary">TRAILS</span>
+            <span>{trailsRef.current.size.toLocaleString()} BUFFERED</span>
           </div>
         </div>
       </div>

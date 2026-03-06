@@ -19,6 +19,19 @@ export interface Flight {
   positionSource: number;
 }
 
+export interface TrailPoint {
+  lat: number;
+  lng: number;
+  alt: number;
+  ts: number;
+}
+
+export interface FlightTrail {
+  icao24: string;
+  points: TrailPoint[];
+  lastSeen: number;
+}
+
 export interface Airport {
   name: string;
   city: string;
@@ -35,4 +48,4 @@ export interface MapView {
   zoom: number;
 }
 
-export type MapLayer = 'standard' | 'satellite';
+export type TrailColorMode = 'default' | 'altitude' | 'fade';
